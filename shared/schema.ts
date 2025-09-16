@@ -23,6 +23,9 @@ export const salaryInputSchema = z.object({
 
 // Salary calculation result schema
 export const salaryResultSchema = z.object({
+  // Optional ID field (added by storage)
+  id: z.string().optional(),
+  
   // Input fields
   employeeNo: z.string(),
   name: z.string(),
@@ -76,6 +79,20 @@ export type SalaryResult = z.infer<typeof salaryResultSchema>;
 export type Employee = z.infer<typeof employeeSchema>;
 export type BatchSalaryInput = z.infer<typeof batchSalaryInputSchema>;
 export type BatchSalaryResult = z.infer<typeof batchSalaryResultSchema>;
+
+// Query parameter validation schemas
+export const exportQuerySchema = z.object({
+  ids: z.string().optional(), // Comma-separated employee IDs
+  period: z.string().optional(), // Optional period parameter
+});
+
+export const batchRequestSchema = z.object({
+  employees: batchSalaryInputSchema,
+  period: z.string().optional(),
+});
+
+export type ExportQuery = z.infer<typeof exportQuerySchema>;
+export type BatchRequest = z.infer<typeof batchRequestSchema>;
 
 // Tax bracket type for reference
 export type TaxBracket = {

@@ -12,6 +12,7 @@ export interface IStorage {
   getAllResults(): Promise<SalaryResult[]>;
   saveRun(run: BatchSalaryResult): Promise<BatchSalaryResult>;
   getRun(runId: string): Promise<BatchSalaryResult | undefined>;
+  getAllRuns(): Promise<BatchSalaryResult[]>;
   
   // Export functionality
   exportCalculationsToJson(): Promise<SalaryResult[]>;
@@ -64,6 +65,10 @@ export class MemStorage implements IStorage {
 
   async getRun(runId: string): Promise<BatchSalaryResult | undefined> {
     return this.runs.get(runId);
+  }
+
+  async getAllRuns(): Promise<BatchSalaryResult[]> {
+    return Array.from(this.runs.values());
   }
 
   async exportCalculationsToJson(): Promise<SalaryResult[]> {

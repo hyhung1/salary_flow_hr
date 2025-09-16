@@ -54,9 +54,28 @@ export const salaryResultSchema = z.object({
   calculatedAt: z.string(),
 });
 
+// Batch salary calculation schemas
+export const batchSalaryInputSchema = z.array(salaryInputSchema);
+
+export const batchSalaryResultSchema = z.object({
+  runId: z.string(),
+  period: z.string().optional(),
+  results: z.array(salaryResultSchema),
+  totals: z.object({
+    totalGross: z.number(),
+    totalPIT: z.number(),
+    totalInsurance: z.number(),
+    totalUnion: z.number(),
+    totalNet: z.number(),
+  }),
+  generatedAt: z.string(),
+});
+
 export type SalaryInput = z.infer<typeof salaryInputSchema>;
 export type SalaryResult = z.infer<typeof salaryResultSchema>;
 export type Employee = z.infer<typeof employeeSchema>;
+export type BatchSalaryInput = z.infer<typeof batchSalaryInputSchema>;
+export type BatchSalaryResult = z.infer<typeof batchSalaryResultSchema>;
 
 // Tax bracket type for reference
 export type TaxBracket = {

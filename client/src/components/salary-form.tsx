@@ -1,0 +1,286 @@
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useToast } from "@/hooks/use-toast";
+import { Calculator, Eraser, Edit } from "lucide-react";
+import { salaryInputSchema, type SalaryInput, type SalaryResult } from "@shared/schema";
+import { apiRequest } from "@/lib/queryClient";
+
+interface SalaryFormProps {
+  onCalculationComplete: (result: SalaryResult) => void;
+}
+
+export function SalaryForm({ onCalculationComplete }: SalaryFormProps) {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const form = useForm<SalaryInput>({
+    resolver: zodResolver(salaryInputSchema),
+    defaultValues: {
+      employeeNo: "VIVN-0001",
+      name: "Nguyễn Văn A",
+      salary: 15000000,
+      bonus: 800000,
+      allowanceTax: 300000,
+      ot15: 8,
+      ot20: 4,
+      ot30: 2,
+      dependants: 2,
+      advance: 0,
+    },
+  });
+
+  const calculateMutation = useMutation({
+    mutationFn: async (data: SalaryInput) => {
+      const response = await apiRequest("POST", "/api/salary/calculate", data);
+      return response.json();
+    },
+    onSuccess: (result: SalaryResult) => {
+      onCalculationComplete(result);
+      queryClient.invalidateQueries({ queryKey: ["/api/salary/calculations"] });
+      toast({
+        title: "Calculation Complete",
+        description: "Salary has been calculated successfully.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "Calculation Failed",
+        description: error.message || "Failed to calculate salary. Please check your input.",
+      });
+    },
+  });
+
+  const onSubmit = (data: SalaryInput) => {
+    calculateMutation.mutate(data);
+  };
+
+  const handleReset = () => {
+    form.reset();
+    onCalculationComplete({} as SalaryResult);
+  };
+
+  return (
+    <Card className="w-full">
+      <CardHeader className="border-b border-border">
+        <CardTitle className="flex items-center text-xl">
+          <Edit className="text-primary mr-3 h-5 w-5" />
+          Salary Input Form
+        </CardTitle>
+        <p className="text-sm text-muted-foreground mt-1">
+          Enter employee details for salary calculation
+        </p>
+      </CardHeader>
+
+      <CardContent className="p-6">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          {/* Employee Information */}
+          <div className="space-y-4">
+            <h3 className="font-medium text-card-foreground border-l-4 border-primary pl-3">
+              Employee Information
+            </h3>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="employeeNo">Employee No.</Label>
+                <Input
+                  id="employeeNo"
+                  data-testid="input-employee-no"
+                  {...form.register("employeeNo")}
+                  className="w-full"
+                />
+                {form.formState.errors.employeeNo && (
+                  <p className="text-sm text-red-500">{form.formState.errors.employeeNo.message}</p>
+                )}
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="name">Full Name</Label>
+                <Input
+                  id="name"
+                  data-testid="input-employee-name"
+                  {...form.register("name")}
+                  className="w-full"
+                />
+                {form.formState.errors.name && (
+                  <p className="text-sm text-red-500">{form.formState.errors.name.message}</p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Salary Components */}
+          <div className="space-y-4">
+            <h3 className="font-medium text-card-foreground border-l-4 border-primary pl-3">
+              Salary Components
+            </h3>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="salary">Base Salary (VND)</Label>
+                <Input
+                  id="salary"
+                  type="number"
+                  data-testid="input-base-salary"
+                  {...form.register("salary", { valueAsNumber: true })}
+                  className="w-full"
+                />
+                {form.formState.errors.salary && (
+                  <p className="text-sm text-red-500">{form.formState.errors.salary.message}</p>
+                )}
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="bonus">Bonus (VND)</Label>
+                <Input
+                  id="bonus"
+                  type="number"
+                  data-testid="input-bonus"
+                  {...form.register("bonus", { valueAsNumber: true })}
+                  className="w-full"
+                />
+                {form.formState.errors.bonus && (
+                  <p className="text-sm text-red-500">{form.formState.errors.bonus.message}</p>
+                )}
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="allowanceTax">Taxable Allowance (VND)</Label>
+                <Input
+                  id="allowanceTax"
+                  type="number"
+                  data-testid="input-allowance"
+                  {...form.register("allowanceTax", { valueAsNumber: true })}
+                  className="w-full"
+                />
+                {form.formState.errors.allowanceTax && (
+                  <p className="text-sm text-red-500">{form.formState.errors.allowanceTax.message}</p>
+                )}
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="dependants">Number of Dependents</Label>
+                <Input
+                  id="dependants"
+                  type="number"
+                  data-testid="input-dependents"
+                  {...form.register("dependants", { valueAsNumber: true })}
+                  className="w-full"
+                />
+                {form.formState.errors.dependants && (
+                  <p className="text-sm text-red-500">{form.formState.errors.dependants.message}</p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Overtime Hours */}
+          <div className="space-y-4">
+            <h3 className="font-medium text-card-foreground border-l-4 border-primary pl-3">
+              Overtime Hours
+            </h3>
+            
+            <div className="grid grid-cols-3 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="ot15">OT 1.5x (hours)</Label>
+                <Input
+                  id="ot15"
+                  type="number"
+                  step="0.5"
+                  min="0"
+                  data-testid="input-ot-15"
+                  {...form.register("ot15", { valueAsNumber: true })}
+                  className="w-full"
+                />
+                {form.formState.errors.ot15 && (
+                  <p className="text-sm text-red-500">{form.formState.errors.ot15.message}</p>
+                )}
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="ot20">OT 2.0x (hours)</Label>
+                <Input
+                  id="ot20"
+                  type="number"
+                  step="0.5"
+                  min="0"
+                  data-testid="input-ot-20"
+                  {...form.register("ot20", { valueAsNumber: true })}
+                  className="w-full"
+                />
+                {form.formState.errors.ot20 && (
+                  <p className="text-sm text-red-500">{form.formState.errors.ot20.message}</p>
+                )}
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="ot30">OT 3.0x (hours)</Label>
+                <Input
+                  id="ot30"
+                  type="number"
+                  step="0.5"
+                  min="0"
+                  data-testid="input-ot-30"
+                  {...form.register("ot30", { valueAsNumber: true })}
+                  className="w-full"
+                />
+                {form.formState.errors.ot30 && (
+                  <p className="text-sm text-red-500">{form.formState.errors.ot30.message}</p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Additional Deductions */}
+          <div className="space-y-4">
+            <h3 className="font-medium text-card-foreground border-l-4 border-primary pl-3">
+              Additional Deductions
+            </h3>
+            
+            <div className="space-y-2">
+              <Label htmlFor="advance">Advance Payment (VND)</Label>
+              <Input
+                id="advance"
+                type="number"
+                data-testid="input-advance"
+                {...form.register("advance", { valueAsNumber: true })}
+                className="w-full"
+              />
+              {form.formState.errors.advance && (
+                <p className="text-sm text-red-500">{form.formState.errors.advance.message}</p>
+              )}
+            </div>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex space-x-4 pt-4">
+            <Button
+              type="submit"
+              disabled={calculateMutation.isPending}
+              data-testid="button-calculate"
+              className="flex-1"
+            >
+              <Calculator className="mr-2 h-4 w-4" />
+              {calculateMutation.isPending ? "Calculating..." : "Calculate Salary"}
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={handleReset}
+              data-testid="button-clear"
+            >
+              <Eraser className="mr-2 h-4 w-4" />
+              Clear
+            </Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}

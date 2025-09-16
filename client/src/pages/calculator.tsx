@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { SalaryForm } from "@/components/salary-form";
 import { SalaryResults } from "@/components/salary-results";
 import { SalaryResult } from "@shared/schema";
@@ -7,6 +7,7 @@ import { Calculator, RotateCcw, Download } from "lucide-react";
 
 export default function SalaryCalculator() {
   const [currentResult, setCurrentResult] = useState<SalaryResult | null>(null);
+  const [resetTrigger, setResetTrigger] = useState(0);
 
   const handleCalculationComplete = (result: SalaryResult) => {
     setCurrentResult(result);
@@ -14,6 +15,11 @@ export default function SalaryCalculator() {
 
   const handleReset = () => {
     setCurrentResult(null);
+    setResetTrigger(prev => prev + 1); // Trigger form reset
+  };
+
+  const handleClearResults = () => {
+    setCurrentResult(null); // Only clear results, don't trigger form reset
   };
 
   return (
@@ -53,7 +59,11 @@ export default function SalaryCalculator() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Input Form Section */}
-          <SalaryForm onCalculationComplete={handleCalculationComplete} />
+          <SalaryForm 
+            onCalculationComplete={handleCalculationComplete} 
+            onClear={handleClearResults}
+            resetTrigger={resetTrigger}
+          />
 
           {/* Results Section */}
           <SalaryResults result={currentResult} />

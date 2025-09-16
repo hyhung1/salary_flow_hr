@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -13,11 +13,30 @@ import { apiRequest } from "@/lib/queryClient";
 
 interface SalaryFormProps {
   onCalculationComplete: (result: SalaryResult) => void;
+  onClear?: () => void;
+  resetTrigger?: number;
 }
 
-export function SalaryForm({ onCalculationComplete }: SalaryFormProps) {
+export interface SalaryFormRef {
+  reset: () => void;
+}
+
+export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: SalaryFormProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  const emptyValues = useMemo(() => ({
+    employeeNo: "",
+    name: "",
+    salary: 0,
+    bonus: 0,
+    allowanceTax: 0,
+    ot15: 0,
+    ot20: 0,
+    ot30: 0,
+    dependants: 0,
+    advance: 0,
+  }), []);
 
   const form = useForm<SalaryInput>({
     resolver: zodResolver(salaryInputSchema),
@@ -61,10 +80,18 @@ export function SalaryForm({ onCalculationComplete }: SalaryFormProps) {
     calculateMutation.mutate(data);
   };
 
-  const handleReset = () => {
-    form.reset();
-    onCalculationComplete({} as SalaryResult);
-  };
+  const handleReset = useCallback(() => {
+    form.reset(emptyValues);
+    onClear?.(); // Let parent component handle result clearing
+  }, [form, emptyValues, onClear]);
+
+  // Reset form when resetTrigger changes (from external/header reset)
+  useEffect(() => {
+    if (resetTrigger && resetTrigger > 0) {
+      form.reset(emptyValues);
+      // Don't call onClear here to avoid feedback loop
+    }
+  }, [resetTrigger, form, emptyValues]);
 
   return (
     <Card className="w-full">

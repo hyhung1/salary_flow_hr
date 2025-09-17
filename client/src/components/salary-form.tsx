@@ -222,16 +222,6 @@ export function SalaryForm({ onCalculationChange, selectedEmployee }: SalaryForm
 
   return (
     <Card className="w-full">
-      <CardHeader className="border-b border-border">
-        <CardTitle className="flex items-center text-xl">
-          <Edit className="text-primary mr-3 h-5 w-5" />
-          Salary Calculation Form
-        </CardTitle>
-        <p className="text-sm text-muted-foreground mt-1">
-          Enter employee details for salary calculation
-        </p>
-      </CardHeader>
-
       <CardContent className="p-12">
         <div className="space-y-10">
           {/* Employee Information */}

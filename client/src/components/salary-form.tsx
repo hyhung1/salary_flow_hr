@@ -303,7 +303,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                   id="insuranceEmployee"
                   type="text"
                   data-testid="input-insurance-employee"
-                  value={formatNumberWithVND(Math.round((form.watch("salary") || 0) * 0.105))}
+                  value={formatNumberWithVND((form.watch("salary") || 0) * 0.105)}
                   readOnly
                   className="w-full"
                 />
@@ -365,7 +365,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                   value={(() => {
                     const personalRelief = form.watch("personalRelief") || 11000000;
                     const dependentRelief = form.watch("dependentRelief") !== undefined ? form.watch("dependentRelief") || 0 : 4400000 * (form.watch("dependants") || 0);
-                    const insuranceEmployee = Math.round((form.watch("salary") || 0) * 0.105);
+                    const insuranceEmployee = (form.watch("salary") || 0) * 0.105;
                     return formatNumberWithVND(personalRelief + dependentRelief + insuranceEmployee);
                   })()}
                   readOnly
@@ -484,7 +484,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                   type="text"
                   data-testid="input-overtime-none-pay-pit"
                   value={(() => {
-                    const augSalary = form.watch("augSalary") !== undefined ? form.watch("augSalary") || 0 : (form.watch("salary") || 0) / 21 * 20;
+                    const augSalary = form.watch("augSalary") !== undefined ? form.watch("augSalary") || 0 : Math.round((form.watch("salary") || 0) / 21 * 20);
                     const ot15 = form.watch("ot15") || 0;
                     const ot20 = form.watch("ot20") || 0;
                     const ot30 = form.watch("ot30") || 0;
@@ -502,7 +502,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                   type="text"
                   data-testid="input-overtime-pay-pit"
                   value={(() => {
-                    const augSalary = form.watch("augSalary") !== undefined ? form.watch("augSalary") || 0 : (form.watch("salary") || 0) / 21 * 20;
+                    const augSalary = form.watch("augSalary") !== undefined ? form.watch("augSalary") || 0 : Math.round((form.watch("salary") || 0) / 21 * 20);
                     const ot15 = form.watch("ot15") || 0;
                     const ot20 = form.watch("ot20") || 0;
                     const ot30 = form.watch("ot30") || 0;
@@ -527,7 +527,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                     const ot20 = form.watch("ot20") || 0;
                     const ot30 = form.watch("ot30") || 0;
                     const otPayPit = Math.floor((augSalary / 22 / 8) * (ot15 + ot20 + ot30));
-                    return formatNumberWithVND(augSalary + bonus + allowTax + otPayPit);
+                    return formatNumberWithVND(Math.round(augSalary + bonus + allowTax + otPayPit));
                   })()}
                   readOnly
                   className="w-full"
@@ -590,11 +590,11 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                     const ot20 = form.watch("ot20") || 0;
                     const ot30 = form.watch("ot30") || 0;
                     const otPayPit = Math.floor((augSalary / 22 / 8) * (ot15 + ot20 + ot30));
-                    const totalSalary = augSalary + bonus + allowTax + otPayPit;
+                    const totalSalary = Math.round(augSalary + bonus + allowTax + otPayPit);
                     
                     const personalRelief = form.watch("personalRelief") || 11000000;
                     const dependentRelief = form.watch("dependentRelief") !== undefined ? form.watch("dependentRelief") || 0 : 4400000 * (form.watch("dependants") || 0);
-                    const insuranceEmployee = Math.round((form.watch("salary") || 0) * 0.105);
+                    const insuranceEmployee = (form.watch("salary") || 0) * 0.105;
                     
                     return formatNumberWithVND(Math.max(0, totalSalary - (insuranceEmployee + personalRelief + dependentRelief)));
                   })()}
@@ -617,11 +617,11 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                     const ot20 = form.watch("ot20") || 0;
                     const ot30 = form.watch("ot30") || 0;
                     const otPayPit = Math.floor((augSalary / 22 / 8) * (ot15 + ot20 + ot30));
-                    const totalSalary = augSalary + bonus + allowTax + otPayPit;
+                    const totalSalary = Math.round(augSalary + bonus + allowTax + otPayPit);
                     
                     const personalRelief = form.watch("personalRelief") || 11000000;
                     const dependentRelief = form.watch("dependentRelief") !== undefined ? form.watch("dependentRelief") || 0 : 4400000 * (form.watch("dependants") || 0);
-                    const insuranceEmployee = Math.round((form.watch("salary") || 0) * 0.105);
+                    const insuranceEmployee = (form.watch("salary") || 0) * 0.105;
                     
                     const taxableIncome = Math.max(0, totalSalary - (insuranceEmployee + personalRelief + dependentRelief));
                     
@@ -681,11 +681,11 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                     const ot30 = form.watch("ot30") || 0;
                     const otPayPit = Math.floor((augSalary / 22 / 8) * (ot15 + ot20 + ot30));
                     const otNonePayPit = Math.round((augSalary / 22 / 8) * (ot15 * 0.5 + ot20 + ot30 * 2));
-                    const totalSalary = augSalary + bonus + allowTax + otPayPit;
+                    const totalSalary = Math.round(augSalary + bonus + allowTax + otPayPit);
                     
                     const personalRelief = form.watch("personalRelief") || 11000000;
                     const dependentRelief = form.watch("dependentRelief") !== undefined ? form.watch("dependentRelief") || 0 : 4400000 * (form.watch("dependants") || 0);
-                    const insuranceEmployee = Math.round((form.watch("salary") || 0) * 0.105);
+                    const insuranceEmployee = (form.watch("salary") || 0) * 0.105;
                     const unionFee = Math.min((form.watch("salary") || 0) * 0.005, 234000);
                     const advance = form.watch("advance") || 0;
                     

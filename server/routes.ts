@@ -33,7 +33,7 @@ function calculateSalary(input: SalaryInput): SalaryResult {
   const dependentReliefRate = 4_400_000;
 
   // Calculations based on Python logic
-  const augSalary = Math.floor((salary / 21) * 20);
+  const augSalary = (salary / 21) * 20;
   const overtimePayPIT = Math.floor((augSalary / 22 / 8) * (ot15 + ot20 + ot30));
   const totalSalary = Math.round(augSalary + bonus + allowanceTax + overtimePayPIT);
   const dependentRelief = dependentReliefRate * dependants;

@@ -342,7 +342,7 @@ export function SalaryForm({ resetTrigger, onCalculationChange }: SalaryFormProp
               </div>
               
               <div className="space-y-1">
-                <Label htmlFor="insuranceEmployee" className="block min-h-[24px] text-sm">Insurance - Employee's pay (10.5%)</Label>
+                <Label htmlFor="insuranceEmployee" className="block min-h-[24px]">Insurance - Employee's pay (10.5%)</Label>
                 <Input
                   id="insuranceEmployee"
                   type="text"
@@ -357,7 +357,7 @@ export function SalaryForm({ resetTrigger, onCalculationChange }: SalaryFormProp
             {/* Second row */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-10">
               <div className="space-y-0">
-                <Label htmlFor="personalRelief" className="block min-h-[30px]">Personal relief</Label>
+                <Label htmlFor="personalRelief" className="block min-h-[24px]">Personal relief</Label>
                 <Input
                   id="personalRelief"
                   type="text"
@@ -369,7 +369,7 @@ export function SalaryForm({ resetTrigger, onCalculationChange }: SalaryFormProp
               </div>
               
               <div className="space-y-0">
-                <Label htmlFor="dependants" className="block min-h-[30px]">Dependants</Label>
+                <Label htmlFor="dependants" className="block min-h-[24px]">Dependants</Label>
                 <Input
                   id="dependants"
                   type="number"
@@ -383,7 +383,7 @@ export function SalaryForm({ resetTrigger, onCalculationChange }: SalaryFormProp
               </div>
               
               <div className="space-y-0">
-                <Label htmlFor="dependentRelief" className="block min-h-[30px]">Dependent relief</Label>
+                <Label htmlFor="dependentRelief" className="block min-h-[24px]">Dependent relief</Label>
                 <Input
                   id="dependentRelief"
                   type="text"
@@ -401,7 +401,7 @@ export function SalaryForm({ resetTrigger, onCalculationChange }: SalaryFormProp
               </div>
               
               <div className="space-y-0">
-                <Label htmlFor="pitNonTaxableIncome" className="block min-h-[30px]">thu nhập ko tính thuế (PIT)</Label>
+                <Label htmlFor="pitNonTaxableIncome" className="block min-h-[24px]">thu nhập ko tính thuế (PIT)</Label>
                 <Input
                   id="pitNonTaxableIncome"
                   type="text"
@@ -428,7 +428,7 @@ export function SalaryForm({ resetTrigger, onCalculationChange }: SalaryFormProp
             {/* First row: OT15, OT20, OT30, Allowance tính */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-10">
               <div className="space-y-1">
-                <Label htmlFor="ot15">OT (1.5%)</Label>
+                <Label htmlFor="ot15" className="block min-h-[24px]">OT (1.5%)</Label>
                 <Input
                   id="ot15"
                   type="number"
@@ -444,7 +444,7 @@ export function SalaryForm({ resetTrigger, onCalculationChange }: SalaryFormProp
               </div>
               
               <div className="space-y-1">
-                <Label htmlFor="ot20">OT (2.0%)</Label>
+                <Label htmlFor="ot20" className="block min-h-[24px]">OT (2.0%)</Label>
                 <Input
                   id="ot20"
                   type="number"
@@ -460,7 +460,7 @@ export function SalaryForm({ resetTrigger, onCalculationChange }: SalaryFormProp
               </div>
               
               <div className="space-y-1">
-                <Label htmlFor="ot30">OT (3.0%)</Label>
+                <Label htmlFor="ot30" className="block min-h-[24px]">OT (3.0%)</Label>
                 <Input
                   id="ot30"
                   type="number"
@@ -476,7 +476,7 @@ export function SalaryForm({ resetTrigger, onCalculationChange }: SalaryFormProp
               </div>
               
               <div className="space-y-1">
-                <Label htmlFor="allowanceTax">Allowance tính thuế</Label>
+                <Label htmlFor="allowanceTax" className="block min-h-[24px]">Allowance tính thuế</Label>
                 <Input
                   id="allowanceTax"
                   type="text"
@@ -510,7 +510,7 @@ export function SalaryForm({ resetTrigger, onCalculationChange }: SalaryFormProp
             {/* Second row: Total OT hours, OT none pay PIT, OT pay PIT, Total Salary */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-10">
               <div className="space-y-1">
-                <Label htmlFor="totalOTHours">Total OT hours</Label>
+                <Label htmlFor="totalOTHours" className="block min-h-[24px]">Total OT hours</Label>
                 <Input
                   id="totalOTHours"
                   type="text"
@@ -522,7 +522,7 @@ export function SalaryForm({ resetTrigger, onCalculationChange }: SalaryFormProp
               </div>
               
               <div className="space-y-1">
-                <Label htmlFor="overtimeNonePayPIT">OT none pay PIT</Label>
+                <Label htmlFor="overtimeNonePayPIT" className="block min-h-[24px]">OT none pay PIT</Label>
                 <Input
                   id="overtimeNonePayPIT"
                   type="text"
@@ -540,7 +540,7 @@ export function SalaryForm({ resetTrigger, onCalculationChange }: SalaryFormProp
               </div>
               
               <div className="space-y-1">
-                <Label htmlFor="overtimePayPIT">OT pay PIT</Label>
+                <Label htmlFor="overtimePayPIT" className="block min-h-[24px]">OT pay PIT</Label>
                 <Input
                   id="overtimePayPIT"
                   type="text"
@@ -558,7 +558,7 @@ export function SalaryForm({ resetTrigger, onCalculationChange }: SalaryFormProp
               </div>
               
               <div className="space-y-1">
-                <Label htmlFor="totalSalary">Total Salary</Label>
+                <Label htmlFor="totalSalary" className="block min-h-[24px]">Total Salary</Label>
                 <Input
                   id="totalSalary"
                   type="text"
@@ -591,7 +591,7 @@ export function SalaryForm({ resetTrigger, onCalculationChange }: SalaryFormProp
             {/* Row: Trừ Adv, Assessable income, Personal Income tax, Đoàn phí, Total Net Income */}
             <div className="grid grid-cols-2 md:grid-cols-5 gap-10">
               <div className="space-y-1">
-                <Label htmlFor="advance">Adv</Label>
+                <Label htmlFor="advance" className="block min-h-[24px]">Adv</Label>
                 <Input
                   id="advance"
                   type="text"
@@ -622,7 +622,7 @@ export function SalaryForm({ resetTrigger, onCalculationChange }: SalaryFormProp
               </div>
               
               <div className="space-y-1">
-                <Label htmlFor="assessableIncome">Assessable income</Label>
+                <Label htmlFor="assessableIncome" className="block min-h-[24px]">Assessable income</Label>
                 <Input
                   id="assessableIncome"
                   type="text"
@@ -649,7 +649,7 @@ export function SalaryForm({ resetTrigger, onCalculationChange }: SalaryFormProp
               </div>
               
               <div className="space-y-1">
-                <Label htmlFor="personalIncomeTax">Personal Income tax</Label>
+                <Label htmlFor="personalIncomeTax" className="block min-h-[24px]">Personal Income tax</Label>
                 <Input
                   id="personalIncomeTax"
                   type="text"
@@ -697,7 +697,7 @@ export function SalaryForm({ resetTrigger, onCalculationChange }: SalaryFormProp
               </div>
               
               <div className="space-y-1">
-                <Label htmlFor="doanPhi">Đoàn phí</Label>
+                <Label htmlFor="doanPhi" className="block min-h-[24px]">Đoàn phí</Label>
                 <Input
                   id="doanPhi"
                   type="text"
@@ -712,7 +712,7 @@ export function SalaryForm({ resetTrigger, onCalculationChange }: SalaryFormProp
               </div>
               
               <div className="space-y-1">
-                <Label htmlFor="totalNetIncome">Total Net Income</Label>
+                <Label htmlFor="totalNetIncome" className="block min-h-[24px]">Total Net Income</Label>
                 <Input
                   id="totalNetIncome"
                   type="text"

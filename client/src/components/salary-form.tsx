@@ -379,7 +379,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
               </div>
               
               <div className="space-y-2">
-                <Label htmlFor="pitNonTaxableIncome" className="whitespace-nowrap">thu nhập ko tính thuế (PIT)</Label>
+                <Label htmlFor="pitNonTaxableIncome">thu nhập ko tính thuế (PIT)</Label>
                 <Input
                   id="pitNonTaxableIncome"
                   type="text"

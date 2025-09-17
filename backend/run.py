@@ -14,9 +14,9 @@ from app.main import app, is_development
 
 if __name__ == "__main__":
     # Get configuration from environment
-    port = int(os.getenv("PORT", "5000"))
+    port = int(os.getenv("PORT", "8000"))
     host = "0.0.0.0"
-    reload = is_development()
+    reload = False  # Disabled as watchfiles not installed
     
     # Configure uvicorn
     log_level = "debug" if is_development() else "info"

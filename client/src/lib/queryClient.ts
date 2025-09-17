@@ -1,7 +1,9 @@
 import { QueryClient, QueryFunction } from "@tanstack/react-query";
 
-// Get the API base URL from environment variable, default to FastAPI backend on port 8000
-const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8000';
+// Get the API base URL from environment variable
+// To use the Python/FastAPI backend, set VITE_API_BASE=http://localhost:8000
+// Default to empty string for same-origin requests (using Express backend)
+const API_BASE = import.meta.env.VITE_API_BASE || '';
 
 // Helper function to construct the full API URL
 function getApiUrl(path: string): string {

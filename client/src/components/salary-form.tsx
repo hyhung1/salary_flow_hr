@@ -251,13 +251,13 @@ export function SalaryForm({ onCalculationChange }: SalaryFormProps) {
           {/* Salary Components */}
           <div className="space-y-4">
             <h3 className="font-medium text-card-foreground border-l-4 border-primary pl-3">
-              Salary Components
+              Basic Information
             </h3>
             
             {/* First row */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-10">
               <div className="space-y-1">
-                <Label htmlFor="salary" className="block h-[40px]">Base Salary</Label>
+                <Label htmlFor="salary" className="block h-[40px]">Salary</Label>
                 <Input
                   id="salary"
                   type="text"

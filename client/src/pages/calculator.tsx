@@ -1,6 +1,7 @@
 import { useState, useRef } from "react";
 import { SalaryForm } from "@/components/salary-form";
 import { SalaryResults } from "@/components/salary-results";
+import { EmployeeTable } from "@/components/employee-table";
 import { SalaryResult } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Calculator, RotateCcw, Download } from "lucide-react";
@@ -61,10 +62,11 @@ export default function SalaryCalculator() {
           {/* Input Form Section */}
           <SalaryForm 
             resetTrigger={resetTrigger}
+            onCalculationChange={handleCalculationComplete}
           />
 
-          {/* Results Section */}
-          <SalaryResults result={currentResult} />
+          {/* Employee Table Section */}
+          <EmployeeTable currentCalculation={currentResult} />
         </div>
       </main>
     </div>

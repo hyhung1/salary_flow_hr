@@ -10,13 +10,14 @@ import { formatNumber, formatNumberWithVND, parseFormattedNumber } from "@/lib/s
 
 interface SalaryFormProps {
   resetTrigger?: number;
+  onCalculationChange?: (result: any) => void;
 }
 
 export interface SalaryFormRef {
   reset: () => void;
 }
 
-export function SalaryForm({ resetTrigger }: SalaryFormProps) {
+export function SalaryForm({ resetTrigger, onCalculationChange }: SalaryFormProps) {
   const [focusedField, setFocusedField] = useState<string | null>(null);
   const [rawInputValues, setRawInputValues] = useState<Record<string, string>>({});
 
@@ -49,6 +50,87 @@ export function SalaryForm({ resetTrigger }: SalaryFormProps) {
     },
   });
 
+  // Watch all form values and calculate results in real-time
+  useEffect(() => {
+    if (!onCalculationChange) return;
+    
+    const subscription = form.watch((values) => {
+      // Get all values with defaults
+      const employeeNo = values.employeeNo || "";
+      const name = values.name || "";
+      const salary = values.salary || 0;
+      const bonus = values.bonus || 0;
+      const allowanceTax = values.allowanceTax || 0;
+      const ot15 = values.ot15 || 0;
+      const ot20 = values.ot20 || 0;
+      const ot30 = values.ot30 || 0;
+      const dependants = values.dependants || 0;
+      const advance = values.advance || 0;
+      
+      // Calculate all derived values
+      const augSalary = Math.round((salary / 21) * 20);
+      const overtimePayPIT = Math.floor((augSalary / 22 / 8) * (ot15 + ot20 + ot30));
+      const totalSalary = Math.round(augSalary + bonus + allowanceTax + overtimePayPIT);
+      const personalRelief = values.personalRelief || 11000000;
+      const dependentRelief = values.dependentRelief !== undefined ? values.dependentRelief : 4400000 * dependants;
+      const employeeInsurance = salary * 0.105;
+      const unionFee = Math.min(salary * 0.005, 234000);
+      const hesoCoeff = ot15 * 0.5 + ot20 + ot30 * 2;
+      const overtimePayNonPIT = Math.round((augSalary / 22 / 8) * hesoCoeff);
+      const assessableIncome = Math.max(0, totalSalary - (employeeInsurance + personalRelief + dependentRelief));
+      
+      // Calculate progressive tax
+      const TAX_BRACKETS = [
+        { limit: 5000000, rate: 0.05, deduction: 0 },
+        { limit: 10000000, rate: 0.10, deduction: 250000 },
+        { limit: 18000000, rate: 0.15, deduction: 750000 },
+        { limit: 32000000, rate: 0.20, deduction: 1650000 },
+        { limit: 52000000, rate: 0.25, deduction: 3250000 },
+        { limit: 80000000, rate: 0.30, deduction: 5850000 },
+        { limit: Infinity, rate: 0.35, deduction: 9850000 },
+      ];
+      
+      let pit = 0;
+      for (const { limit, rate, deduction } of TAX_BRACKETS) {
+        if (assessableIncome <= limit) {
+          pit = assessableIncome * rate - deduction;
+          break;
+        }
+      }
+      const personalIncomeTax = Math.round(Math.max(pit, 0));
+      const totalOTHours = ot15 + ot20 + ot30;
+      const totalNetIncome = Math.round(totalSalary - personalIncomeTax - employeeInsurance - unionFee + overtimePayNonPIT - advance);
+      
+      // Pass the calculated result to parent
+      onCalculationChange({
+        employeeNo,
+        name,
+        salary,
+        bonus,
+        allowanceTax,
+        ot15,
+        ot20,
+        ot30,
+        dependants,
+        advance,
+        augSalary,
+        overtimePayPIT,
+        totalSalary,
+        personalRelief,
+        dependentRelief,
+        assessableIncome,
+        personalIncomeTax,
+        employeeInsurance,
+        unionFee,
+        overtimePayNonPIT,
+        totalOTHours,
+        totalNetIncome,
+        calculatedAt: new Date().toISOString(),
+      });
+    });
+    
+    return () => subscription.unsubscribe();
+  }, [form.watch, onCalculationChange]);
   
   // Helper function for handling formatted number input with cursor position management
   const handleFormattedNumberChange = useCallback((

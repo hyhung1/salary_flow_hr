@@ -26,7 +26,7 @@ class MemStorage:
         self._initialize_sample_employees()
     
     def _initialize_sample_employees(self):
-        """Initialize storage with 4 sample employees"""
+        """Initialize storage with 1 sample employee"""
         sample_data = [
             {
                 "employeeNo": "VIVN-0001",
@@ -39,42 +39,6 @@ class MemStorage:
                 "ot30": 2,
                 "dependants": 2,
                 "advance": 0,
-            },
-            {
-                "employeeNo": "VIVN-0002",
-                "name": "Trần Thị B",
-                "salary": 15000000,
-                "bonus": 1000000,
-                "allowanceTax": 300000,
-                "ot15": 8,
-                "ot20": 4,
-                "ot30": 0,
-                "dependants": 1,
-                "advance": 500000,
-            },
-            {
-                "employeeNo": "VIVN-0003",
-                "name": "Lê Văn C",
-                "salary": 20000000,
-                "bonus": 2000000,
-                "allowanceTax": 500000,
-                "ot15": 12,
-                "ot20": 6,
-                "ot30": 3,
-                "dependants": 3,
-                "advance": 1000000,
-            },
-            {
-                "employeeNo": "VIVN-0004",
-                "name": "Phạm Thị D",
-                "salary": 12000000,
-                "bonus": 800000,
-                "allowanceTax": 250000,
-                "ot15": 5,
-                "ot20": 2,
-                "ot30": 1,
-                "dependants": 0,
-                "advance": 200000,
             }
         ]
         

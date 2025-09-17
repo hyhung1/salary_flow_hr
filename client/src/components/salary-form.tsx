@@ -1,20 +1,14 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useToast } from "@/hooks/use-toast";
-import { Calculator, Eraser, Edit } from "lucide-react";
-import { salaryInputSchema, type SalaryInput, type SalaryResult } from "@shared/schema";
-import { apiRequest } from "@/lib/queryClient";
+import { Edit } from "lucide-react";
+import { salaryInputSchema, type SalaryInput } from "@shared/schema";
 import { formatNumber, formatNumberWithVND, parseFormattedNumber } from "@/lib/salary-calculator";
 
 interface SalaryFormProps {
-  onCalculationComplete: (result: SalaryResult) => void;
-  onClear?: () => void;
   resetTrigger?: number;
 }
 
@@ -22,9 +16,7 @@ export interface SalaryFormRef {
   reset: () => void;
 }
 
-export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: SalaryFormProps) {
-  const { toast } = useToast();
-  const queryClient = useQueryClient();
+export function SalaryForm({ resetTrigger }: SalaryFormProps) {
   const [focusedField, setFocusedField] = useState<string | null>(null);
   const [rawInputValues, setRawInputValues] = useState<Record<string, string>>({});
 
@@ -57,27 +49,6 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
     },
   });
 
-  const calculateMutation = useMutation({
-    mutationFn: async (data: SalaryInput) => {
-      const response = await apiRequest("POST", "/api/salary/calculate", data);
-      return response.json();
-    },
-    onSuccess: (result: SalaryResult) => {
-      onCalculationComplete(result);
-      queryClient.invalidateQueries({ queryKey: ["/api/salary/calculations"] });
-      toast({
-        title: "Calculation Complete",
-        description: "Salary has been calculated successfully.",
-      });
-    },
-    onError: (error: any) => {
-      toast({
-        variant: "destructive",
-        title: "Calculation Failed",
-        description: error.message || "Failed to calculate salary. Please check your input.",
-      });
-    },
-  });
   
   // Helper function for handling formatted number input with cursor position management
   const handleFormattedNumberChange = useCallback((
@@ -129,20 +100,12 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
     }, 0);
   }, [form]);
 
-  const onSubmit = (data: SalaryInput) => {
-    calculateMutation.mutate(data);
-  };
 
-  const handleReset = useCallback(() => {
-    form.reset(emptyValues);
-    onClear?.(); // Let parent component handle result clearing
-  }, [form, emptyValues, onClear]);
 
   // Reset form when resetTrigger changes (from external/header reset)
   useEffect(() => {
     if (resetTrigger && resetTrigger > 0) {
       form.reset(emptyValues);
-      // Don't call onClear here to avoid feedback loop
     }
   }, [resetTrigger, form, emptyValues]);
 
@@ -159,7 +122,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
       </CardHeader>
 
       <CardContent className="p-12">
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-10">
+        <div className="space-y-10">
           {/* Employee Information */}
           <div className="space-y-4">
             <h3 className="font-medium text-card-foreground border-l-4 border-primary pl-3">
@@ -721,28 +684,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
             </div>
           </div>
 
-          {/* Action Buttons */}
-          <div className="flex space-x-4 pt-4">
-            <Button
-              type="submit"
-              disabled={calculateMutation.isPending}
-              data-testid="button-calculate"
-              className="flex-1"
-            >
-              <Calculator className="mr-2 h-4 w-4" />
-              {calculateMutation.isPending ? "Calculating..." : "Calculate Salary"}
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={handleReset}
-              data-testid="button-clear"
-            >
-              <Eraser className="mr-2 h-4 w-4" />
-              Clear
-            </Button>
-          </div>
-        </form>
+        </div>
       </CardContent>
     </Card>
   );

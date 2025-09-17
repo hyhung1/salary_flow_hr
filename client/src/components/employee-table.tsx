@@ -123,7 +123,6 @@ export function EmployeeTable({ onAddEmployee, currentCalculation }: EmployeeTab
                 <TableRow>
                   <TableHead className="sticky top-0 bg-background">Employee No</TableHead>
                   <TableHead className="sticky top-0 bg-background">Name</TableHead>
-                  <TableHead className="sticky top-0 bg-background text-right">Dependants</TableHead>
                   <TableHead className="sticky top-0 bg-background text-right">Aug's Salary</TableHead>
                   <TableHead className="sticky top-0 bg-background text-right">Total OT hours</TableHead>
                   <TableHead className="sticky top-0 bg-background text-right">Personal Income Tax</TableHead>
@@ -138,9 +137,6 @@ export function EmployeeTable({ onAddEmployee, currentCalculation }: EmployeeTab
                       {employee.employeeNo}
                     </TableCell>
                     <TableCell>{employee.name}</TableCell>
-                    <TableCell className="text-right">
-                      {employee.dependants}
-                    </TableCell>
                     <TableCell className="text-right">
                       {formatCurrency(employee.augSalary)}
                     </TableCell>

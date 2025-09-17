@@ -2,7 +2,7 @@
 
 ## Overview
 
-This is a professional Vietnamese salary calculation application built with React and Express.js. The system calculates employee salaries according to Vietnamese tax laws, including progressive personal income tax, social insurance contributions, and various allowances. It features a modern UI with shadcn/ui components and provides functionality to calculate, store, and export salary calculations in JSON format.
+This is a professional Vietnamese salary calculation application with a React frontend and dual backend support (Node.js/Express and Python/FastAPI). The system calculates employee salaries according to Vietnamese tax laws, including progressive personal income tax, social insurance contributions, and various allowances. It features a modern UI with shadcn/ui components and provides functionality to calculate, store, and export salary calculations in JSON format.
 
 ## User Preferences
 
@@ -19,12 +19,24 @@ Preferred communication style: Simple, everyday language.
 - **Form Handling**: React Hook Form with Zod validation for type-safe forms
 
 ### Backend Architecture  
+
+#### Python/FastAPI Backend (Primary)
+- **Runtime**: Python 3.11 with FastAPI framework
+- **Language**: Python with type hints and Pydantic validation
+- **API Design**: RESTful endpoints matching Express API structure
+- **Validation**: Pydantic models for runtime type validation and serialization
+- **Storage**: In-memory storage implementation with same interface
+- **Server**: Uvicorn ASGI server for development and production
+- **Port**: Runs on port 8000 by default
+
+#### Node.js/Express Backend (Legacy)
 - **Runtime**: Node.js with Express.js framework
 - **Language**: TypeScript for type safety across the full stack
 - **API Design**: RESTful endpoints for salary calculations and data export
 - **Validation**: Zod schemas for runtime type validation
 - **Storage**: In-memory storage with interface abstraction for future database integration
 - **Build System**: ESBuild for production builds with ES modules
+- **Port**: Runs on port 5000 by default
 
 ### Data Storage Solutions
 - **Current**: In-memory storage using Map data structures for development
@@ -45,7 +57,35 @@ Preferred communication style: Simple, everyday language.
 - **Code Quality**: ESLint and Prettier configuration
 - **Replit Integration**: Custom plugins for development environment
 
+## Running the Application
+
+### Running the Python/FastAPI Backend
+```bash
+# Option 1: Using the run script
+PORT=8000 python backend/run.py
+
+# Option 2: Using uvicorn directly
+uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --reload
+```
+
+### Running the Node.js/Express Backend
+```bash
+npm run dev
+```
+
+### Frontend Configuration
+- The frontend can connect to either backend
+- Set VITE_API_BASE=http://localhost:8000 to use FastAPI backend
+- Leave VITE_API_BASE unset to use Express backend on same port
+
 ## External Dependencies
+
+### Python Backend Dependencies
+- **fastapi**: Modern web framework for building APIs
+- **uvicorn**: ASGI server for FastAPI
+- **pydantic**: Data validation using Python type annotations
+- **python-multipart**: Form data support
+- **httpx**: HTTP client for testing
 
 ### UI Framework Dependencies
 - **@radix-ui/***: Accessible UI primitives for complex components

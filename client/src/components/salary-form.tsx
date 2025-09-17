@@ -152,18 +152,6 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
             {/* First row */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-10">
               <div className="space-y-1">
-                <Label htmlFor="insuranceEmployee" className="block min-h-[24px] text-sm">Insurance (10.5%)</Label>
-                <Input
-                  id="insuranceEmployee"
-                  type="text"
-                  value={formatNumber(Math.round((form.watch("salary") || 0) * 0.105))}
-                  readOnly
-                  data-testid="input-insurance-employee"
-                  className="w-full"
-                />
-              </div>
-              
-              <div className="space-y-1">
                 <Label htmlFor="salary" className="block min-h-[24px]">Base Salary</Label>
                 <Input
                   id="salary"
@@ -209,6 +197,18 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                 {form.formState.errors.bonus && (
                   <p className="text-sm text-red-500">{form.formState.errors.bonus.message}</p>
                 )}
+              </div>
+              
+              <div className="space-y-1">
+                <Label htmlFor="insuranceEmployee" className="block min-h-[24px] text-sm">Insurance (10.5%)</Label>
+                <Input
+                  id="insuranceEmployee"
+                  type="text"
+                  value={formatNumber(Math.round((form.watch("salary") || 0) * 0.105))}
+                  readOnly
+                  data-testid="input-insurance-employee"
+                  className="w-full"
+                />
               </div>
             </div>
             

@@ -5,7 +5,6 @@ Based on the reference abc.py implementation.
 import pandas as pd
 import io
 from typing import List, Dict, Any
-from ..models.schemas import InsertEmployee
 
 
 def parse_excel_file(file_content: bytes) -> List[Dict[str, Any]]:
@@ -61,23 +60,3 @@ def parse_excel_file(file_content: bytes) -> List[Dict[str, Any]]:
             employees.append(employee_data)
     
     return employees
-
-
-def validate_employee_data(employee_data: Dict[str, Any]) -> InsertEmployee:
-    """
-    Validate and convert employee data to InsertEmployee model.
-    
-    Args:
-        employee_data: Raw employee data dictionary
-    
-    Returns:
-        Validated InsertEmployee instance
-    
-    Raises:
-        ValueError: If validation fails
-    """
-    try:
-        # Create InsertEmployee model with validation
-        return InsertEmployee(**employee_data)
-    except Exception as e:
-        raise ValueError(f"Invalid employee data: {str(e)}")

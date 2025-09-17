@@ -14,6 +14,7 @@ Preferred communication style: Simple, everyday language.
 - Added Excel file upload functionality to import multiple employees at once
 - Flexible column name matching to handle various Excel formats (with/without spaces)
 - Support for Vietnamese column headers like "Allowance tính thuế" and "Trừ Adv"
+- Automatic salary calculation for imported employees
 - Automatic data validation and error reporting for failed rows
 - Click-to-fill feature: clicking any employee row populates the salary form
 

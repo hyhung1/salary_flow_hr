@@ -17,7 +17,7 @@ from ..models.schemas import (
     TaxBracket
 )
 from ..services.calculator import calculate_salary
-from ..services.excel_parser import parse_excel_file, validate_employee_data
+from ..services.excel_parser import parse_excel_file
 from ..storage.mem import storage
 
 # Create router with /api prefix
@@ -325,7 +325,7 @@ async def upload_excel_file(file: UploadFile = File(...)):
         HTTPException: If file is invalid or processing fails
     """
     # Validate file extension
-    if not file.filename.endswith(('.xlsx', '.xls')):
+    if not file.filename or not file.filename.endswith(('.xlsx', '.xls')):
         raise HTTPException(
             status_code=400,
             detail={"message": "Invalid file type. Please upload an Excel file (.xlsx or .xls)"}
@@ -350,11 +350,17 @@ async def upload_excel_file(file: UploadFile = File(...)):
         
         for idx, employee_data in enumerate(employee_data_list):
             try:
-                # Validate employee data
-                validated_data = validate_employee_data(employee_data)
+                # First, create SalaryInput from the employee data to calculate results
+                salary_input = SalaryInput(**employee_data)
+                
+                # Calculate salary to get all the computed fields
+                calculated_result = calculate_salary(salary_input)
+                
+                # Convert SalaryResult to InsertEmployee (they have the same fields)
+                insert_data = InsertEmployee(**calculated_result.model_dump())
                 
                 # Add employee to storage
-                created_employee = storage.addEmployee(validated_data)
+                created_employee = storage.addEmployee(insert_data)
                 created_employees.append(created_employee)
                 
             except Exception as e:

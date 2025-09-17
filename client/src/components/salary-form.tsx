@@ -213,7 +213,14 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
               Overtime Hours
             </h3>
             
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="space-y-2">
+                <Label>He so</Label>
+                <div className="flex items-center justify-center h-10 px-3 py-2 rounded-md border bg-muted text-foreground font-medium" data-testid="display-he-so">
+                  {((form.watch("ot15") || 0) * 0.5 + (form.watch("ot20") || 0) * 1 + (form.watch("ot30") || 0) * 2).toFixed(1)}
+                </div>
+              </div>
+              
               <div className="space-y-2">
                 <Label htmlFor="ot15">OT 1.5x (hours)</Label>
                 <Input

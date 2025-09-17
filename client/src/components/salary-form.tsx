@@ -232,8 +232,8 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
             
             {/* Second row */}
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-10">
-              <div className="space-y-1">
-                <Label htmlFor="personalRelief" className="block min-h-[40px]">Personal relief</Label>
+              <div className="space-y-0">
+                <Label htmlFor="personalRelief" className="block min-h-[30px]">Personal relief</Label>
                 <Input
                   id="personalRelief"
                   type="text"
@@ -244,8 +244,8 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                 />
               </div>
               
-              <div className="space-y-1">
-                <Label htmlFor="dependants" className="block min-h-[40px]">Dependants</Label>
+              <div className="space-y-0">
+                <Label htmlFor="dependants" className="block min-h-[30px]">Dependants</Label>
                 <Input
                   id="dependants"
                   type="number"
@@ -258,8 +258,8 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                 )}
               </div>
               
-              <div className="space-y-1">
-                <Label htmlFor="dependentRelief" className="block min-h-[40px]">Dependent relief</Label>
+              <div className="space-y-0">
+                <Label htmlFor="dependentRelief" className="block min-h-[30px]">Dependent relief</Label>
                 <Input
                   id="dependentRelief"
                   type="text"
@@ -270,8 +270,8 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                 />
               </div>
               
-              <div className="space-y-1">
-                <Label htmlFor="insuranceEmployee" className="block min-h-[40px] text-sm">Insurance (10.5%)</Label>
+              <div className="space-y-0">
+                <Label htmlFor="insuranceEmployee" className="block min-h-[30px] text-sm">Insurance (10.5%)</Label>
                 <Input
                   id="insuranceEmployee"
                   type="text"
@@ -282,8 +282,8 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                 />
               </div>
               
-              <div className="space-y-1">
-                <Label htmlFor="pitNonTaxableIncome" className="block min-h-[40px]">thu nhập ko tính thuế (PIT)</Label>
+              <div className="space-y-0">
+                <Label htmlFor="pitNonTaxableIncome" className="block min-h-[30px]">thu nhập ko tính thuế (PIT)</Label>
                 <Input
                   id="pitNonTaxableIncome"
                   type="text"

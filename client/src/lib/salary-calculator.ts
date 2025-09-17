@@ -14,8 +14,32 @@ export function formatNumber(value: number | string): string {
 }
 
 export function parseFormattedNumber(value: string): number {
-  // Remove all commas and convert to number
-  return parseFloat(value.replace(/,/g, '')) || 0;
+  // Smart parsing for large numbers to improve editing experience
+  const originalValue = value;
+  
+  // Remove all formatting except numbers and minus sign
+  const cleaned = value.replace(/[^\d-]/g, '');
+  
+  // If the input looks like they're editing just the first few digits of a large number
+  // (e.g., changing "1.000.000" to "2" intending "2.000.000")
+  if (originalValue.includes('.') || originalValue.includes(',')) {
+    const parts = originalValue.split(/[.,]/);
+    if (parts.length > 1) {
+      // Check if user is editing just the first part
+      if (parts[0].length <= 3 && cleaned.length <= parts[0].length) {
+        // User is likely editing the first part of a formatted number
+        // Preserve the magnitude (thousands, millions, etc.)
+        const firstPart = cleaned.substring(0, parts[0].length);
+        const magnitude = Math.pow(1000, parts.length - 1);
+        const parsed = parseInt(firstPart || '0', 10) * magnitude;
+        return isNaN(parsed) ? 0 : parsed;
+      }
+    }
+  }
+  
+  // Default parsing for regular numbers or full edits
+  const parsed = parseInt(cleaned, 10);
+  return isNaN(parsed) ? 0 : parsed;
 }
 
 // Vietnamese tax brackets for reference

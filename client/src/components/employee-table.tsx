@@ -1,5 +1,5 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SelectEmployee } from "@shared/schema";
 import {
   Table,
@@ -14,17 +14,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Trash2, Users, UserPlus, Check, AlertTriangle, RotateCcw, Upload, Download } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useState } from "react";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Input } from "@/components/ui/input";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 
 interface EmployeeTableProps {
   onAddEmployee?: () => void;
@@ -35,8 +27,6 @@ interface EmployeeTableProps {
 export function EmployeeTable({ onAddEmployee, currentCalculation, onSelectEmployee }: EmployeeTableProps) {
   const { toast } = useToast();
   const [uploading, setUploading] = useState(false);
-  const [uploadResult, setUploadResult] = useState<any>(null);
-  const [showUploadDialog, setShowUploadDialog] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   
   const { data: employees = [], isLoading } = useQuery<SelectEmployee[]>({
@@ -264,15 +254,19 @@ export function EmployeeTable({ onAddEmployee, currentCalculation, onSelectEmplo
         throw new Error(result.detail?.message || 'Upload failed');
       }
 
-      setUploadResult(result);
-      setShowUploadDialog(true);
+      // Upload successful - no popup dialog needed
       
       // Refresh employee list
       queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
       
+      // Show toast with complete information
+      const toastDescription = result.deleted > 0 
+        ? `Cleared ${result.deleted} existing employees. Imported ${result.imported} new employees.`
+        : `Imported ${result.imported} employees`;
+      
       toast({
         title: "Upload Successful",
-        description: `Imported ${result.imported} employees`,
+        description: toastDescription,
       });
     } catch (error) {
       toast({
@@ -456,50 +450,6 @@ export function EmployeeTable({ onAddEmployee, currentCalculation, onSelectEmplo
         style={{ display: 'none' }}
         onChange={handleFileChange}
       />
-      
-      {/* Upload Result Dialog */}
-      <Dialog open={showUploadDialog} onOpenChange={setShowUploadDialog}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Excel Upload Results</DialogTitle>
-            <DialogDescription asChild>
-              <div>
-                {uploadResult && (
-                  <div className="space-y-2 mt-4">
-                    {uploadResult.deleted > 0 && (
-                      <div className="text-sm text-muted-foreground">Cleared {uploadResult.deleted} existing employees</div>
-                    )}
-                    <div className="text-sm">Successfully imported {uploadResult.imported} new employees</div>
-                    {uploadResult.failed > 0 && (
-                      <div className="text-sm text-destructive">Failed to import {uploadResult.failed} rows</div>
-                    )}
-                    {uploadResult.errors?.length > 0 && (
-                      <div className="mt-2">
-                        <div className="text-sm font-medium">Errors:</div>
-                        <ul className="text-xs space-y-1 mt-1">
-                          {uploadResult.errors.slice(0, 5).map((error: any, idx: number) => (
-                            <li key={idx} className="text-destructive">
-                              Row {error.row}: {error.name} - {error.error}
-                            </li>
-                          ))}
-                        </ul>
-                        {uploadResult.errors.length > 5 && (
-                          <div className="text-xs text-muted-foreground mt-1">
-                            ...and {uploadResult.errors.length - 5} more errors
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex justify-end mt-4">
-            <Button onClick={() => setShowUploadDialog(false)}>Close</Button>
-          </div>
-        </DialogContent>
-      </Dialog>
     </Card>
   );
 }

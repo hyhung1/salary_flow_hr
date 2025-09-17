@@ -219,7 +219,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                 <Input
                   id="totalOTHours"
                   type="text"
-                  value={(form.watch("ot15") || 0) + (form.watch("ot20") || 0) + (form.watch("ot30") || 0)}
+                  value={((form.watch("ot15") || 0) + (form.watch("ot20") || 0) + (form.watch("ot30") || 0) + (form.watch("ot15") || 0) * 0.5 + (form.watch("ot20") || 0) + (form.watch("ot30") || 0) * 2).toFixed(1)}
                   readOnly
                   data-testid="input-total-ot-hours"
                   className="w-full"

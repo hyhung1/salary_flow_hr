@@ -415,6 +415,39 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
             </div>
           </div>
 
+          {/* Other fees */}
+          <div className="space-y-4">
+            <h3 className="font-medium text-card-foreground border-l-4 border-primary pl-3">
+              Other fees
+            </h3>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="insuranceEmployee">Insurance contribution - Employee's pay (10.5%)</Label>
+                <Input
+                  id="insuranceEmployee"
+                  type="text"
+                  value={formatNumber(Math.round((form.watch("salary") || 0) * 0.105))}
+                  readOnly
+                  data-testid="input-insurance-employee"
+                  className="w-full"
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="doanPhi">Đoàn phí</Label>
+                <Input
+                  id="doanPhi"
+                  type="text"
+                  value={formatNumber(Math.min(Math.round((form.watch("salary") || 0) * 0.005), 234000))}
+                  readOnly
+                  data-testid="input-doan-phi"
+                  className="w-full"
+                />
+              </div>
+            </div>
+          </div>
+
           {/* Additional Deductions */}
           <div className="space-y-4">
             <h3 className="font-medium text-card-foreground border-l-4 border-primary pl-3">

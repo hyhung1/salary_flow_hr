@@ -432,7 +432,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
               </div>
               
               <div className="space-y-1">
-                <Label htmlFor="allowanceTax">Allowance tính</Label>
+                <Label htmlFor="allowanceTax">Allowance tính thuế</Label>
                 <Input
                   id="allowanceTax"
                   type="text"

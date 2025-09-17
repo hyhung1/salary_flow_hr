@@ -462,32 +462,34 @@ export function EmployeeTable({ onAddEmployee, currentCalculation, onSelectEmplo
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Excel Upload Results</DialogTitle>
-            <DialogDescription>
-              {uploadResult && (
-                <div className="space-y-2 mt-4">
-                  <p className="text-sm">Successfully imported {uploadResult.imported} employees</p>
-                  {uploadResult.failed > 0 && (
-                    <p className="text-sm text-destructive">Failed to import {uploadResult.failed} rows</p>
-                  )}
-                  {uploadResult.errors?.length > 0 && (
-                    <div className="mt-2">
-                      <p className="text-sm font-medium">Errors:</p>
-                      <ul className="text-xs space-y-1 mt-1">
-                        {uploadResult.errors.slice(0, 5).map((error: any, idx: number) => (
-                          <li key={idx} className="text-destructive">
-                            Row {error.row}: {error.name} - {error.error}
-                          </li>
-                        ))}
-                      </ul>
-                      {uploadResult.errors.length > 5 && (
-                        <p className="text-xs text-muted-foreground mt-1">
-                          ...and {uploadResult.errors.length - 5} more errors
-                        </p>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )}
+            <DialogDescription asChild>
+              <div>
+                {uploadResult && (
+                  <div className="space-y-2 mt-4">
+                    <div className="text-sm">Successfully imported {uploadResult.imported} employees</div>
+                    {uploadResult.failed > 0 && (
+                      <div className="text-sm text-destructive">Failed to import {uploadResult.failed} rows</div>
+                    )}
+                    {uploadResult.errors?.length > 0 && (
+                      <div className="mt-2">
+                        <div className="text-sm font-medium">Errors:</div>
+                        <ul className="text-xs space-y-1 mt-1">
+                          {uploadResult.errors.slice(0, 5).map((error: any, idx: number) => (
+                            <li key={idx} className="text-destructive">
+                              Row {error.row}: {error.name} - {error.error}
+                            </li>
+                          ))}
+                        </ul>
+                        {uploadResult.errors.length > 5 && (
+                          <div className="text-xs text-muted-foreground mt-1">
+                            ...and {uploadResult.errors.length - 5} more errors
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
             </DialogDescription>
           </DialogHeader>
           <div className="flex justify-end mt-4">

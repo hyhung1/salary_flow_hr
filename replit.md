@@ -8,6 +8,15 @@ This is a professional Vietnamese salary calculation application with a React fr
 
 Preferred communication style: Simple, everyday language.
 
+## Recent Updates
+
+### Excel Upload Feature (September 17, 2025)
+- Added Excel file upload functionality to import multiple employees at once
+- Flexible column name matching to handle various Excel formats (with/without spaces)
+- Support for Vietnamese column headers like "Allowance tính thuế" and "Trừ Adv"
+- Automatic data validation and error reporting for failed rows
+- Click-to-fill feature: clicking any employee row populates the salary form
+
 ## System Architecture
 
 ### Frontend Architecture

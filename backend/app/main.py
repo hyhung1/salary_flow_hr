@@ -260,7 +260,9 @@ async def health_check():
 app.include_router(router)
 
 
-# ============ Static File Serving (Production) ============
+# ============ Static File Serving ============
+# In development, Vite serves the frontend
+# In production, FastAPI serves the built files
 if is_production():
     # Path to the built frontend files
     static_dir = Path("dist/public")
@@ -289,6 +291,46 @@ if is_production():
                 raise HTTPException(status_code=404, detail="Application not found")
     else:
         print(f"Warning: Static directory {static_dir} not found. Static file serving disabled.")
+else:
+    # In development, serve the frontend via proxy to Vite
+    # This allows hot module replacement while keeping single port access
+    import httpx
+    
+    @app.get("/{full_path:path}")
+    async def proxy_to_vite(full_path: str, request: Request):
+        """
+        Proxy non-API requests to Vite dev server in development.
+        """
+        # Skip API routes and health check
+        if full_path.startswith("api/") or full_path == "health":
+            raise HTTPException(status_code=404, detail="Not found")
+        
+        # Proxy to Vite dev server
+        vite_url = f"http://localhost:5173/{full_path}"
+        
+        try:
+            async with httpx.AsyncClient() as client:
+                # Forward the request
+                vite_response = await client.get(
+                    vite_url,
+                    headers={k: v for k, v in request.headers.items() if k.lower() not in ['host', 'connection']},
+                    follow_redirects=True
+                )
+                
+                # Return the response
+                return Response(
+                    content=vite_response.content,
+                    status_code=vite_response.status_code,
+                    headers={k: v for k, v in vite_response.headers.items() if k.lower() not in ['content-encoding', 'transfer-encoding']},
+                    media_type=vite_response.headers.get('content-type', 'text/html')
+                )
+        except httpx.ConnectError:
+            # If Vite is not running, serve a simple message
+            return Response(
+                content="<h1>Frontend server is not running</h1><p>Please ensure Vite dev server is running on port 5173</p>",
+                status_code=503,
+                media_type="text/html"
+            )
 
 
 # ============ Main Entry Point ============

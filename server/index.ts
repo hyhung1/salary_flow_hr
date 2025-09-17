@@ -1,5 +1,6 @@
-// This file has been replaced with FastAPI backend
-// The FastAPI backend is now the primary server
+// This file launches both the FastAPI backend and Vite frontend
+// FastAPI serves the API endpoints on port 5000
+// Vite serves the frontend on port 5173
 
 import { spawn } from 'child_process';
 import * as path from 'path';
@@ -7,32 +8,70 @@ import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-console.log('Starting FastAPI backend server...');
+console.log('Starting VIVN Salary Calculator...');
 
-// Start the FastAPI server
-const pythonScript = path.join(__dirname, '..', 'start_fastapi.py');
-const fastapi = spawn('python', [pythonScript], {
+// Start Vite dev server first on port 5173
+console.log('Starting Vite frontend server on port 5173...');
+const vite = spawn('npx', ['vite', '--port', '5173', '--host', '0.0.0.0'], {
   stdio: 'inherit',
-  env: { ...process.env }
+  cwd: path.join(__dirname, '..'),
+  env: { 
+    ...process.env,
+  }
 });
 
-fastapi.on('error', (err) => {
-  console.error('Failed to start FastAPI server:', err);
+// Wait a bit for Vite to start, then start FastAPI
+setTimeout(() => {
+  console.log('Starting FastAPI backend server on port 5000...');
+  const pythonScript = path.join(__dirname, '..', 'start_fastapi.py');
+  const fastapi = spawn('python', [pythonScript], {
+    stdio: 'inherit',
+    env: { 
+      ...process.env,
+      PORT: '5000'  // Run FastAPI on main port
+    }
+  });
+
+  // Handle FastAPI errors
+  fastapi.on('error', (err) => {
+    console.error('Failed to start FastAPI server:', err);
+    vite.kill();
+    process.exit(1);
+  });
+
+  fastapi.on('close', (code) => {
+    if (code !== 0) {
+      console.log(`FastAPI server exited with code ${code}`);
+      vite.kill();
+      process.exit(code || 1);
+    }
+  });
+
+  // Handle process termination
+  process.on('SIGINT', () => {
+    console.log('Shutting down servers...');
+    fastapi.kill('SIGINT');
+    vite.kill('SIGINT');
+    process.exit(0);
+  });
+
+  process.on('SIGTERM', () => {
+    console.log('Shutting down servers...');
+    fastapi.kill('SIGTERM');
+    vite.kill('SIGTERM');
+    process.exit(0);
+  });
+}, 2000);
+
+// Handle Vite errors
+vite.on('error', (err) => {
+  console.error('Failed to start Vite server:', err);
   process.exit(1);
 });
 
-fastapi.on('close', (code) => {
-  console.log(`FastAPI server exited with code ${code}`);
-  process.exit(code || 0);
-});
-
-// Handle process termination
-process.on('SIGINT', () => {
-  fastapi.kill('SIGINT');
-  process.exit(0);
-});
-
-process.on('SIGTERM', () => {
-  fastapi.kill('SIGTERM');
-  process.exit(0);
+vite.on('close', (code) => {
+  if (code !== 0) {
+    console.log(`Vite server exited with code ${code}`);
+    process.exit(code || 1);
+  }
 });

@@ -9,7 +9,6 @@ import { salaryInputSchema, type SalaryInput } from "@shared/schema";
 import { formatNumber, formatNumberWithVND, parseFormattedNumber } from "@/lib/salary-calculator";
 
 interface SalaryFormProps {
-  resetTrigger?: number;
   onCalculationChange?: (result: any) => void;
 }
 
@@ -17,7 +16,7 @@ export interface SalaryFormRef {
   reset: () => void;
 }
 
-export function SalaryForm({ resetTrigger, onCalculationChange }: SalaryFormProps) {
+export function SalaryForm({ onCalculationChange }: SalaryFormProps) {
   const [focusedField, setFocusedField] = useState<string | null>(null);
   const [rawInputValues, setRawInputValues] = useState<Record<string, string>>({});
 
@@ -183,12 +182,6 @@ export function SalaryForm({ resetTrigger, onCalculationChange }: SalaryFormProp
 
 
 
-  // Reset form when resetTrigger changes (from external/header reset)
-  useEffect(() => {
-    if (resetTrigger && resetTrigger > 0) {
-      form.reset(emptyValues);
-    }
-  }, [resetTrigger, form, emptyValues]);
 
   return (
     <Card className="w-full">

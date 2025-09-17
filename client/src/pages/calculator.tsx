@@ -4,20 +4,15 @@ import { SalaryResults } from "@/components/salary-results";
 import { EmployeeTable } from "@/components/employee-table";
 import { SalaryResult } from "@shared/schema";
 import { Button } from "@/components/ui/button";
-import { Calculator, RotateCcw, Download } from "lucide-react";
+import { Calculator, Download } from "lucide-react";
 
 export default function SalaryCalculator() {
   const [currentResult, setCurrentResult] = useState<SalaryResult | null>(null);
-  const [resetTrigger, setResetTrigger] = useState(0);
 
   const handleCalculationComplete = (result: SalaryResult) => {
     setCurrentResult(result);
   };
 
-  const handleReset = () => {
-    setCurrentResult(null);
-    setResetTrigger(prev => prev + 1); // Trigger form reset
-  };
 
   const handleClearResults = () => {
     setCurrentResult(null); // Only clear results, don't trigger form reset
@@ -42,16 +37,6 @@ export default function SalaryCalculator() {
                 </p>
               </div>
             </div>
-            <div className="flex items-center space-x-4">
-              <Button
-                variant="secondary"
-                onClick={handleReset}
-                data-testid="button-reset"
-              >
-                <RotateCcw className="mr-2 h-4 w-4" />
-                Reset
-              </Button>
-            </div>
           </div>
         </div>
       </header>
@@ -61,7 +46,6 @@ export default function SalaryCalculator() {
         <div className="grid grid-cols-1 2xl:grid-cols-[55%_45%] gap-16">
           {/* Input Form Section */}
           <SalaryForm 
-            resetTrigger={resetTrigger}
             onCalculationChange={handleCalculationComplete}
           />
 

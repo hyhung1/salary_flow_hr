@@ -44,21 +44,21 @@ class SalaryInput(BaseModel):
     dependants: float = Field(default=0, ge=0, description="Dependents must be positive")
     advance: float = Field(default=0, ge=0, description="Advance payment must be positive")
     
-    # Additional editable fields (optional)
-    augSalary: Optional[float] = Field(default=None, ge=0)
-    insuranceEmployee: Optional[float] = Field(default=None, ge=0)
-    personalRelief: Optional[float] = Field(default=None, ge=0)
-    dependentRelief: Optional[float] = Field(default=None, ge=0)
-    pitNonTaxableIncome: Optional[float] = Field(default=None, ge=0)
-    totalOTHours: Optional[float] = Field(default=None, ge=0)
-    overtimeNonePayPIT: Optional[float] = Field(default=None, ge=0)
-    overtimePayPIT: Optional[float] = Field(default=None, ge=0)
-    totalSalary: Optional[float] = Field(default=None, ge=0)
-    assessableIncome: Optional[float] = Field(default=None, ge=0)
-    personalIncomeTax: Optional[float] = Field(default=None, ge=0)
-    truAdv: Optional[float] = Field(default=None, ge=0)
-    doanPhi: Optional[float] = Field(default=None, ge=0)
-    totalNetIncome: Optional[float] = Field(default=None, ge=0)
+    # Additional editable fields (optional) - Frontend may send these from form
+    augSalary: Optional[float] = Field(default=None)
+    insuranceEmployee: Optional[float] = Field(default=None)
+    personalRelief: Optional[float] = Field(default=None)
+    dependentRelief: Optional[float] = Field(default=None)
+    pitNonTaxableIncome: Optional[float] = Field(default=None)
+    totalOTHours: Optional[float] = Field(default=None)
+    overtimeNonePayPIT: Optional[float] = Field(default=None)
+    overtimePayPIT: Optional[float] = Field(default=None)
+    totalSalary: Optional[float] = Field(default=None)
+    assessableIncome: Optional[float] = Field(default=None)
+    personalIncomeTax: Optional[float] = Field(default=None)
+    truAdv: Optional[float] = Field(default=None)
+    doanPhi: Optional[float] = Field(default=None)
+    totalNetIncome: Optional[float] = Field(default=None)
     
     @field_validator('employeeNo')
     @classmethod
@@ -77,58 +77,58 @@ class SalaryInput(BaseModel):
     @field_validator('salary')
     @classmethod
     def validate_salary(cls, v: float) -> float:
-        if v < 0:
+        if v is not None and v < 0:
             raise ValueError("Base salary must be positive")
         return v
     
     @field_validator('bonus')
     @classmethod
     def validate_bonus(cls, v: float) -> float:
-        if v < 0:
+        if v is not None and v < 0:
             raise ValueError("Bonus must be positive")
-        return v
+        return v if v is not None else 0
     
     @field_validator('allowanceTax')
     @classmethod
     def validate_allowance_tax(cls, v: float) -> float:
-        if v < 0:
+        if v is not None and v < 0:
             raise ValueError("Allowance must be positive")
-        return v
+        return v if v is not None else 0
     
     @field_validator('ot15')
     @classmethod
     def validate_ot15(cls, v: float) -> float:
-        if v < 0:
+        if v is not None and v < 0:
             raise ValueError("OT 1.5x hours must be positive")
-        return v
+        return v if v is not None else 0
     
     @field_validator('ot20')
     @classmethod
     def validate_ot20(cls, v: float) -> float:
-        if v < 0:
+        if v is not None and v < 0:
             raise ValueError("OT 2.0x hours must be positive")
-        return v
+        return v if v is not None else 0
     
     @field_validator('ot30')
     @classmethod
     def validate_ot30(cls, v: float) -> float:
-        if v < 0:
+        if v is not None and v < 0:
             raise ValueError("OT 3.0x hours must be positive")
-        return v
+        return v if v is not None else 0
     
     @field_validator('dependants')
     @classmethod
     def validate_dependants(cls, v: float) -> float:
-        if v < 0:
+        if v is not None and v < 0:
             raise ValueError("Dependents must be positive")
-        return v
+        return v if v is not None else 0
     
     @field_validator('advance')
     @classmethod
     def validate_advance(cls, v: float) -> float:
-        if v < 0:
+        if v is not None and v < 0:
             raise ValueError("Advance payment must be positive")
-        return v
+        return v if v is not None else 0
 
 
 class SalaryResult(BaseModel):

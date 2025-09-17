@@ -2,7 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { BarChart3, Download, List, Percent, PlusCircle, MinusCircle, Shield } from "lucide-react";
 import { SalaryResult } from "@shared/schema";
-import { formatCurrencyWithUnit, formatCurrency, TAX_BRACKETS, downloadJsonFile } from "@/lib/salary-calculator";
+import { formatCurrencyWithUnit, formatCurrency, formatNumber, TAX_BRACKETS, downloadJsonFile } from "@/lib/salary-calculator";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -126,7 +126,7 @@ export function SalaryResults({ result }: SalaryResultsProps) {
               <div className="text-lg text-primary mb-2">⏰</div>
               <p className="text-sm text-muted-foreground">OT Hours</p>
               <p className="text-lg font-semibold text-foreground" data-testid="text-ot-hours">
-                {result.totalOTHours}
+                {formatNumber(result.totalOTHours)}
               </p>
             </div>
 
@@ -134,7 +134,7 @@ export function SalaryResults({ result }: SalaryResultsProps) {
               <div className="text-lg text-orange-500 mb-2">📊</div>
               <p className="text-sm text-muted-foreground">He so</p>
               <p className="text-lg font-semibold text-foreground" data-testid="text-he-so">
-                {result.hesoCoeff.toFixed(1)}
+                {formatNumber(result.hesoCoeff.toFixed(1))}
               </p>
             </div>
           </div>

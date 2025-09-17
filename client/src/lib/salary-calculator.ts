@@ -8,6 +8,16 @@ export function formatCurrencyWithUnit(amount: number): string {
   return `${formatCurrency(amount)} VND`;
 }
 
+export function formatNumber(value: number | string): string {
+  const num = typeof value === 'string' ? parseFloat(value) || 0 : value;
+  return new Intl.NumberFormat('vi-VN').format(num);
+}
+
+export function parseFormattedNumber(value: string): number {
+  // Remove all commas and convert to number
+  return parseFloat(value.replace(/,/g, '')) || 0;
+}
+
 // Vietnamese tax brackets for reference
 export const TAX_BRACKETS = [
   { range: "Up to 5,000,000", rate: "5%" },

@@ -10,6 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Calculator, Eraser, Edit } from "lucide-react";
 import { salaryInputSchema, type SalaryInput, type SalaryResult } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
+import { formatNumber } from "@/lib/salary-calculator";
 
 interface SalaryFormProps {
   onCalculationComplete: (result: SalaryResult) => void;
@@ -267,7 +268,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                 <Input
                   id="totalOTHours"
                   type="text"
-                  value={Math.round((form.watch("ot15") || 0) + (form.watch("ot20") || 0) + (form.watch("ot30") || 0) + (form.watch("ot15") || 0) * 0.5 + (form.watch("ot20") || 0) + (form.watch("ot30") || 0) * 2).toString()}
+                  value={formatNumber(Math.round((form.watch("ot15") || 0) + (form.watch("ot20") || 0) + (form.watch("ot30") || 0) + (form.watch("ot15") || 0) * 0.5 + (form.watch("ot20") || 0) + (form.watch("ot30") || 0) * 2))}
                   readOnly
                   data-testid="input-total-ot-hours"
                   className="w-full"

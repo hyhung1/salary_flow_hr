@@ -123,8 +123,10 @@ export function EmployeeTable({ onAddEmployee, currentCalculation }: EmployeeTab
                 <TableRow>
                   <TableHead className="sticky top-0 bg-background">Employee No</TableHead>
                   <TableHead className="sticky top-0 bg-background">Name</TableHead>
+                  <TableHead className="sticky top-0 bg-background text-right">Dependants</TableHead>
                   <TableHead className="sticky top-0 bg-background text-right">Aug's Salary</TableHead>
-                  <TableHead className="sticky top-0 bg-background text-right">Total OT Hours</TableHead>
+                  <TableHead className="sticky top-0 bg-background text-right">Personal Income Tax</TableHead>
+                  <TableHead className="sticky top-0 bg-background text-right">Insurance (10.5%)</TableHead>
                   <TableHead className="sticky top-0 bg-background text-right">Total Net Income</TableHead>
                 </TableRow>
               </TableHeader>
@@ -136,10 +138,16 @@ export function EmployeeTable({ onAddEmployee, currentCalculation }: EmployeeTab
                     </TableCell>
                     <TableCell>{employee.name}</TableCell>
                     <TableCell className="text-right">
+                      {employee.dependants}
+                    </TableCell>
+                    <TableCell className="text-right">
                       {formatCurrency(employee.augSalary)}
                     </TableCell>
                     <TableCell className="text-right">
-                      {formatNumber(employee.totalOTHours)}
+                      {formatCurrency(employee.personalIncomeTax)}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      {formatCurrency(employee.employeeInsurance)}
                     </TableCell>
                     <TableCell className="text-right font-semibold">
                       {formatCurrency(employee.totalNetIncome)}

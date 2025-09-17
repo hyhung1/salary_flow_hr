@@ -106,15 +106,15 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
         </p>
       </CardHeader>
 
-      <CardContent className="p-6">
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <CardContent className="p-8">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
           {/* Employee Information */}
           <div className="space-y-4">
             <h3 className="font-medium text-card-foreground border-l-4 border-primary pl-3">
               Employee Information
             </h3>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
                 <Label htmlFor="employeeNo">Employee No.</Label>
                 <Input
@@ -150,7 +150,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
             </h3>
             
             {/* First row */}
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-6">
               <div className="space-y-2">
                 <Label htmlFor="salary">Base Salary</Label>
                 <Input
@@ -231,7 +231,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
             </div>
             
             {/* Second row */}
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-6">
               <div className="space-y-2">
                 <Label htmlFor="personalRelief">Personal relief</Label>
                 <Input
@@ -307,7 +307,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
               Overtime Hours
             </h3>
             
-            <div className="grid grid-cols-3 gap-4 mb-4">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-6 mb-6">
               <div className="space-y-2">
                 <Label htmlFor="ot15">OT 1.5x (hours)</Label>
                 <Input
@@ -357,7 +357,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
               </div>
             </div>
             
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
               <div className="space-y-2">
                 <Label htmlFor="totalOTHours">Total OT hours</Label>
                 <Input

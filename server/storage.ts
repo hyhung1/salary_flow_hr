@@ -73,7 +73,8 @@ export class MemStorage implements IStorage {
       }
     }
     const personalIncomeTax = Math.round(Math.max(pit, 0));
-    const totalOTHours = ot15 + ot20 + ot30;
+    // Match the form's Total OT hours calculation
+    const totalOTHours = Math.round(ot15 + ot20 + ot30 + ot15 * 0.5 + ot20 + ot30 * 2);
     const totalNetIncome = Math.round(totalSalary - personalIncomeTax - employeeInsurance - unionFee + overtimePayNonPIT - advance);
     
     const sampleEmployee: SelectEmployee = {

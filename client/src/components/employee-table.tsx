@@ -126,7 +126,6 @@ export function EmployeeTable({ onAddEmployee, currentCalculation }: EmployeeTab
                   <TableHead className="sticky top-0 bg-background text-right">Aug's Salary</TableHead>
                   <TableHead className="sticky top-0 bg-background text-right">Total OT Hours</TableHead>
                   <TableHead className="sticky top-0 bg-background text-right">Total Net Income</TableHead>
-                  <TableHead className="sticky top-0 bg-background text-center">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -144,17 +143,6 @@ export function EmployeeTable({ onAddEmployee, currentCalculation }: EmployeeTab
                     </TableCell>
                     <TableCell className="text-right font-semibold">
                       {formatCurrency(employee.totalNetIncome)}
-                    </TableCell>
-                    <TableCell className="text-center">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => deleteEmployee.mutate(employee.id)}
-                        disabled={deleteEmployee.isPending}
-                        data-testid={`button-delete-${employee.id}`}
-                      >
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
                     </TableCell>
                   </TableRow>
                 ))}

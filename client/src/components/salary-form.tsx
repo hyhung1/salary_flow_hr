@@ -76,6 +76,56 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
       });
     },
   });
+  
+  // Helper function for handling formatted number input with cursor position management
+  const handleFormattedNumberChange = useCallback((
+    e: React.ChangeEvent<HTMLInputElement>, 
+    fieldName: string
+  ) => {
+    const input = e.target;
+    const value = input.value;
+    const cursorPosition = input.selectionStart || 0;
+    
+    // Count digits before cursor
+    let digitsBefore = 0;
+    for (let i = 0; i < cursorPosition; i++) {
+      if (/\d/.test(value[i])) {
+        digitsBefore++;
+      }
+    }
+    
+    // Parse and update the value
+    const parsedValue = parseFormattedNumber(value);
+    form.setValue(fieldName as any, parsedValue, { shouldValidate: true });
+    
+    // Restore cursor position after React updates the DOM
+    setTimeout(() => {
+      const formattedValue = formatNumber(parsedValue);
+      let newPosition = 0;
+      let digitsCount = 0;
+      
+      // Find position after counting the same number of digits
+      for (let i = 0; i < formattedValue.length; i++) {
+        if (/\d/.test(formattedValue[i])) {
+          digitsCount++;
+          if (digitsCount === digitsBefore) {
+            newPosition = i + 1;
+            break;
+          }
+        }
+        if (digitsCount < digitsBefore) {
+          newPosition = i + 1;
+        }
+      }
+      
+      // If we've processed all digits and haven't reached digitsBefore, position at end
+      if (digitsCount < digitsBefore) {
+        newPosition = formattedValue.length;
+      }
+      
+      input.setSelectionRange(newPosition, newPosition);
+    }, 0);
+  }, [form]);
 
   const onSubmit = (data: SalaryInput) => {
     calculateMutation.mutate(data);
@@ -158,10 +208,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                   type="text"
                   data-testid="input-base-salary"
                   value={form.watch("salary") || form.watch("salary") === 0 ? formatNumber(form.watch("salary")) : ""}
-                  onChange={(e) => {
-                    const value = parseFormattedNumber(e.target.value);
-                    form.setValue("salary", value, { shouldValidate: true });
-                  }}
+                  onChange={(e) => handleFormattedNumberChange(e, "salary")}
                   className="w-full"
                 />
                 {form.formState.errors.salary && (
@@ -176,10 +223,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                   type="text"
                   data-testid="input-aug-salary"
                   value={form.watch("augSalary") !== undefined ? formatNumber(form.watch("augSalary") || 0) : formatNumber(Math.round((form.watch("salary") || 0) / 21 * 20))}
-                  onChange={(e) => {
-                    const value = parseFormattedNumber(e.target.value);
-                    form.setValue("augSalary", value, { shouldValidate: true });
-                  }}
+                  onChange={(e) => handleFormattedNumberChange(e, "augSalary")}
                   onFocus={(e) => {
                     const value = form.watch("augSalary") !== undefined ? form.watch("augSalary") : Math.round((form.watch("salary") || 0) / 21 * 20);
                     if (value && !form.watch("augSalary")) {
@@ -197,10 +241,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                   type="text"
                   data-testid="input-bonus"
                   value={form.watch("bonus") || form.watch("bonus") === 0 ? formatNumber(form.watch("bonus")) : ""}
-                  onChange={(e) => {
-                    const value = parseFormattedNumber(e.target.value);
-                    form.setValue("bonus", value, { shouldValidate: true });
-                  }}
+                  onChange={(e) => handleFormattedNumberChange(e, "bonus")}
                   className="w-full"
                 />
                 {form.formState.errors.bonus && (
@@ -215,10 +256,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                   type="text"
                   data-testid="input-insurance-employee"
                   value={form.watch("insuranceEmployee") !== undefined ? formatNumber(form.watch("insuranceEmployee") || 0) : formatNumber(Math.round((form.watch("salary") || 0) * 0.105))}
-                  onChange={(e) => {
-                    const value = parseFormattedNumber(e.target.value);
-                    form.setValue("insuranceEmployee", value, { shouldValidate: true });
-                  }}
+                  onChange={(e) => handleFormattedNumberChange(e, "insuranceEmployee")}
                   onFocus={(e) => {
                     const value = form.watch("insuranceEmployee") !== undefined ? form.watch("insuranceEmployee") : Math.round((form.watch("salary") || 0) * 0.105);
                     if (value && !form.watch("insuranceEmployee")) {
@@ -239,10 +277,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                   type="text"
                   data-testid="input-personal-relief"
                   value={formatNumber(form.watch("personalRelief") || 11000000)}
-                  onChange={(e) => {
-                    const value = parseFormattedNumber(e.target.value);
-                    form.setValue("personalRelief", value, { shouldValidate: true });
-                  }}
+                  onChange={(e) => handleFormattedNumberChange(e, "personalRelief")}
                   className="w-full"
                 />
               </div>
@@ -268,10 +303,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                   type="text"
                   data-testid="input-dependent-relief"
                   value={form.watch("dependentRelief") !== undefined ? formatNumber(form.watch("dependentRelief") || 0) : formatNumber(4400000 * (form.watch("dependants") || 0))}
-                  onChange={(e) => {
-                    const value = parseFormattedNumber(e.target.value);
-                    form.setValue("dependentRelief", value, { shouldValidate: true });
-                  }}
+                  onChange={(e) => handleFormattedNumberChange(e, "dependentRelief")}
                   onFocus={(e) => {
                     const value = form.watch("dependentRelief") !== undefined ? form.watch("dependentRelief") : 4400000 * (form.watch("dependants") || 0);
                     if (value && !form.watch("dependentRelief")) {
@@ -297,10 +329,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                     const insuranceEmployee = form.watch("insuranceEmployee") !== undefined ? form.watch("insuranceEmployee") || 0 : Math.round((form.watch("salary") || 0) * 0.105);
                     return formatNumber(personalRelief + dependentRelief + insuranceEmployee);
                   })()}
-                  onChange={(e) => {
-                    const value = parseFormattedNumber(e.target.value);
-                    form.setValue("pitNonTaxableIncome", value, { shouldValidate: true });
-                  }}
+                  onChange={(e) => handleFormattedNumberChange(e, "pitNonTaxableIncome")}
                   className="w-full"
                 />
               </div>
@@ -375,10 +404,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                     }
                     return formatNumber(Math.round((form.watch("ot15") || 0) + (form.watch("ot20") || 0) + (form.watch("ot30") || 0) + (form.watch("ot15") || 0) * 0.5 + (form.watch("ot20") || 0) + (form.watch("ot30") || 0) * 2));
                   })()}
-                  onChange={(e) => {
-                    const value = parseFormattedNumber(e.target.value);
-                    form.setValue("totalOTHours", value, { shouldValidate: true });
-                  }}
+                  onChange={(e) => handleFormattedNumberChange(e, "totalOTHours")}
                   className="w-full"
                 />
               </div>
@@ -402,10 +428,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                     const ot30 = form.watch("ot30") || 0;
                     return formatNumber(Math.round((augSalary / 22 / 8) * (ot15 * 0.5 + ot20 + ot30 * 2)));
                   })()}
-                  onChange={(e) => {
-                    const value = parseFormattedNumber(e.target.value);
-                    form.setValue("overtimeNonePayPIT", value, { shouldValidate: true });
-                  }}
+                  onChange={(e) => handleFormattedNumberChange(e, "overtimeNonePayPIT")}
                   className="w-full"
                 />
               </div>
@@ -426,10 +449,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                     const ot30 = form.watch("ot30") || 0;
                     return formatNumber(Math.floor((augSalary / 22 / 8) * (ot15 + ot20 + ot30)));
                   })()}
-                  onChange={(e) => {
-                    const value = parseFormattedNumber(e.target.value);
-                    form.setValue("overtimePayPIT", value, { shouldValidate: true });
-                  }}
+                  onChange={(e) => handleFormattedNumberChange(e, "overtimePayPIT")}
                   className="w-full"
                 />
               </div>
@@ -441,10 +461,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                   type="text"
                   data-testid="input-allowance-tax"
                   value={formatNumber(form.watch("allowanceTax") || 0)}
-                  onChange={(e) => {
-                    const value = parseFormattedNumber(e.target.value);
-                    form.setValue("allowanceTax", value, { shouldValidate: true });
-                  }}
+                  onChange={(e) => handleFormattedNumberChange(e, "allowanceTax")}
                   className="w-full"
                 />
               </div>
@@ -468,10 +485,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                     const otPayPit = form.watch("overtimePayPIT") !== undefined ? form.watch("overtimePayPIT") || 0 : Math.floor((augSalary / 22 / 8) * (ot15 + ot20 + ot30));
                     return formatNumber(augSalary + bonus + allowTax + otPayPit);
                   })()}
-                  onChange={(e) => {
-                    const value = parseFormattedNumber(e.target.value);
-                    form.setValue("totalSalary", value, { shouldValidate: true });
-                  }}
+                  onChange={(e) => handleFormattedNumberChange(e, "totalSalary")}
                   className="w-full"
                 />
               </div>
@@ -494,10 +508,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                   id="allowanceTaxAfter"
                   type="text"
                   value={formatNumber(form.watch("allowanceTax") || 0)}
-                  onChange={(e) => {
-                    const value = parseFormattedNumber(e.target.value);
-                    form.setValue("allowanceTax", value, { shouldValidate: true });
-                  }}
+                  onChange={(e) => handleFormattedNumberChange(e, "allowanceTax")}
                   data-testid="input-allowance-tax-after"
                   className="w-full"
                 />
@@ -523,10 +534,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                     
                     return formatNumber(Math.max(0, totalSalary - (insuranceEmployee + personalRelief + dependentRelief)));
                   })()}
-                  onChange={(e) => {
-                    const value = parseFormattedNumber(e.target.value);
-                    form.setValue("assessableIncome", value, { shouldValidate: true });
-                  }}
+                  onChange={(e) => handleFormattedNumberChange(e, "assessableIncome")}
                   data-testid="input-assessable-income"
                   className="w-full"
                 />
@@ -574,10 +582,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                     
                     return formatNumber(Math.round(Math.max(pit, 0)));
                   })()}
-                  onChange={(e) => {
-                    const value = parseFormattedNumber(e.target.value);
-                    form.setValue("personalIncomeTax", value, { shouldValidate: true });
-                  }}
+                  onChange={(e) => handleFormattedNumberChange(e, "personalIncomeTax")}
                   data-testid="input-personal-income-tax"
                   className="w-full"
                 />
@@ -589,10 +594,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                   id="advance"
                   type="text"
                   value={formatNumber(form.watch("advance") || 0)}
-                  onChange={(e) => {
-                    const value = parseFormattedNumber(e.target.value);
-                    form.setValue("advance", value, { shouldValidate: true });
-                  }}
+                  onChange={(e) => handleFormattedNumberChange(e, "advance")}
                   data-testid="input-advance"
                   className="w-full"
                 />
@@ -613,10 +615,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                     const salary = form.watch("salary") || 0;
                     return formatNumber(Math.min(salary * 0.005, 234000));
                   })()}
-                  onChange={(e) => {
-                    const value = parseFormattedNumber(e.target.value);
-                    form.setValue("doanPhi", value, { shouldValidate: true });
-                  }}
+                  onChange={(e) => handleFormattedNumberChange(e, "doanPhi")}
                   data-testid="input-doan-phi"
                   className="w-full"
                 />
@@ -668,10 +667,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                     
                     return formatNumber(Math.round(totalSalary - personalIncomeTax - insuranceEmployee - unionFee + otNonePayPit - advance));
                   })()}
-                  onChange={(e) => {
-                    const value = parseFormattedNumber(e.target.value);
-                    form.setValue("totalNetIncome", value, { shouldValidate: true });
-                  }}
+                  onChange={(e) => handleFormattedNumberChange(e, "totalNetIncome")}
                   data-testid="input-total-net-income"
                   className="w-full"
                 />

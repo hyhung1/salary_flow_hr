@@ -3,6 +3,18 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Remove focus outline for read-only inputs */
+@layer components {
+  input[readonly] {
+    @apply focus:outline-none focus:ring-0 focus:border-border cursor-default;
+    background-color: hsl(210, 40%, 97%);
+  }
+  
+  .dark input[readonly] {
+    background-color: hsl(217.2, 32.6%, 12%);
+  }
+}
+
 :root {
   --background: hsl(210, 40%, 98%);
   --foreground: hsl(222.2, 84%, 4.9%);

@@ -271,7 +271,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
               </div>
               
               <div className="space-y-2">
-                <Label htmlFor="insuranceEmployee" className="text-sm">Insurance contribution - Employee's pay (10.5%)</Label>
+                <Label htmlFor="insuranceEmployee" className="text-sm">Insurance contribution (10.5%)</Label>
                 <Input
                   id="insuranceEmployee"
                   type="text"

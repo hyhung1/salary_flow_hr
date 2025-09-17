@@ -1,0 +1,309 @@
+"""
+FastAPI routes for salary calculation application.
+Implements all endpoints matching the Express TypeScript backend.
+"""
+import csv
+import io
+from typing import List, Optional
+from fastapi import APIRouter, HTTPException, Response
+from fastapi.responses import StreamingResponse
+
+from ..models.schemas import (
+    SalaryInput,
+    SalaryResult,
+    InsertEmployee,
+    SelectEmployee,
+    EmployeeUpdate,
+    TaxBracket
+)
+from ..services.calculator import calculate_salary
+from ..storage.mem import storage
+
+# Create router with /api prefix
+router = APIRouter(prefix="/api")
+
+# Vietnamese tax brackets for 2024 (for reference endpoint)
+TAX_BRACKETS = [
+    TaxBracket(limit=5_000_000, rate=0.05, deduction=0),
+    TaxBracket(limit=10_000_000, rate=0.10, deduction=250_000),
+    TaxBracket(limit=18_000_000, rate=0.15, deduction=750_000),
+    TaxBracket(limit=32_000_000, rate=0.20, deduction=1_650_000),
+    TaxBracket(limit=52_000_000, rate=0.25, deduction=3_250_000),
+    TaxBracket(limit=80_000_000, rate=0.30, deduction=5_850_000),
+    TaxBracket(limit=float('inf'), rate=0.35, deduction=9_850_000),
+]
+
+
+# ============ Salary Calculation Endpoints ============
+
+@router.post("/salary/calculate", response_model=SalaryResult)
+async def calculate_salary_endpoint(input_data: SalaryInput):
+    """
+    Calculate salary based on Vietnamese tax laws and regulations.
+    
+    Args:
+        input_data: Salary calculation input with employee information
+        
+    Returns:
+        SalaryResult with all calculated components
+        
+    Raises:
+        HTTPException: If validation fails
+    """
+    try:
+        # Calculate salary using the service
+        result = calculate_salary(input_data)
+        
+        # Save calculation to storage
+        storage.addCalculation(result)
+        
+        return result
+    except ValueError as e:
+        raise HTTPException(
+            status_code=400,
+            detail={"message": "Invalid input data", "errors": [str(e)]}
+        )
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail={"message": "Failed to calculate salary", "errors": [str(e)]}
+        )
+
+
+@router.get("/salary/calculations", response_model=List[SalaryResult])
+async def get_all_calculations():
+    """
+    Get all stored salary calculations.
+    
+    Returns:
+        List of all salary calculation results
+    """
+    try:
+        calculations = storage.getCalculations()
+        return calculations
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail={"message": "Failed to retrieve calculations", "errors": [str(e)]}
+        )
+
+
+@router.get("/salary/export")
+async def export_calculations_csv():
+    """
+    Export all salary calculations as CSV file.
+    
+    Returns:
+        CSV file with salary calculation data
+    """
+    try:
+        # Get all employees from storage
+        employees = storage.getEmployees()
+        
+        if not employees:
+            # Return empty CSV with headers only
+            output = io.StringIO()
+            writer = csv.writer(output)
+            writer.writerow(["Employee No", "Name", "Aug's Salary", "Total OT Hours", "Total Net Income"])
+            output.seek(0)
+            
+            return StreamingResponse(
+                io.BytesIO(output.getvalue().encode('utf-8-sig')),
+                media_type='text/csv',
+                headers={
+                    'Content-Disposition': 'attachment; filename="salary_calculations.csv"'
+                }
+            )
+        
+        # Create CSV in memory
+        output = io.StringIO()
+        writer = csv.writer(output)
+        
+        # Write headers
+        writer.writerow(["Employee No", "Name", "Aug's Salary", "Total OT Hours", "Total Net Income"])
+        
+        # Write employee data
+        for employee in employees:
+            writer.writerow([
+                employee.employeeNo,
+                employee.name,
+                employee.augSalary,
+                employee.totalOTHours,
+                employee.totalNetIncome
+            ])
+        
+        # Reset stream position
+        output.seek(0)
+        
+        # Return CSV response with UTF-8 BOM for Excel compatibility
+        return StreamingResponse(
+            io.BytesIO(output.getvalue().encode('utf-8-sig')),
+            media_type='text/csv',
+            headers={
+                'Content-Disposition': 'attachment; filename="salary_calculations.csv"'
+            }
+        )
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail={"message": "Failed to export calculations", "errors": [str(e)]}
+        )
+
+
+@router.get("/salary/tax-brackets", response_model=List[TaxBracket])
+async def get_tax_brackets():
+    """
+    Get Vietnamese tax brackets for reference.
+    
+    Returns:
+        List of tax brackets with limits, rates, and deductions
+    """
+    return TAX_BRACKETS
+
+
+# ============ Employee Management Endpoints ============
+
+@router.get("/employees", response_model=List[SelectEmployee])
+async def get_all_employees():
+    """
+    Get all employees from storage.
+    
+    Returns:
+        List of all employees
+    """
+    try:
+        employees = storage.getEmployees()
+        return employees
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail={"message": "Failed to retrieve employees", "errors": [str(e)]}
+        )
+
+
+@router.post("/employees", response_model=SelectEmployee, status_code=201)
+async def create_employee(employee_data: InsertEmployee):
+    """
+    Create a new employee from calculation result.
+    
+    Args:
+        employee_data: Employee data to save
+        
+    Returns:
+        Created employee with generated ID
+        
+    Raises:
+        HTTPException: If validation fails
+    """
+    try:
+        # Save employee to storage
+        saved_employee = storage.addEmployee(employee_data)
+        return saved_employee
+    except ValueError as e:
+        raise HTTPException(
+            status_code=400,
+            detail={"message": "Invalid employee data", "errors": [str(e)]}
+        )
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail={"message": "Failed to create employee", "errors": [str(e)]}
+        )
+
+
+@router.get("/employees/{employee_id}", response_model=SelectEmployee)
+async def get_employee(employee_id: str):
+    """
+    Get a single employee by ID.
+    
+    Args:
+        employee_id: The employee ID to lookup
+        
+    Returns:
+        Employee data if found
+        
+    Raises:
+        HTTPException: If employee not found
+    """
+    employee = storage.getEmployee(employee_id)
+    if not employee:
+        raise HTTPException(
+            status_code=404,
+            detail={"message": "Employee not found"}
+        )
+    return employee
+
+
+@router.patch("/employees/{employee_id}", response_model=SelectEmployee)
+async def update_employee(employee_id: str, update_data: EmployeeUpdate):
+    """
+    Update employee with partial data (PATCH operation).
+    
+    Args:
+        employee_id: The employee ID to update
+        update_data: Partial employee data to update
+        
+    Returns:
+        Updated employee data
+        
+    Raises:
+        HTTPException: If employee not found or validation fails
+    """
+    try:
+        updated_employee = storage.updateEmployee(employee_id, update_data)
+        if not updated_employee:
+            raise HTTPException(
+                status_code=404,
+                detail={"message": "Employee not found"}
+            )
+        return updated_employee
+    except ValueError as e:
+        raise HTTPException(
+            status_code=400,
+            detail={"message": "Invalid employee data", "errors": [str(e)]}
+        )
+    except Exception as e:
+        if "not found" in str(e).lower():
+            raise HTTPException(
+                status_code=404,
+                detail={"message": "Employee not found"}
+            )
+        raise HTTPException(
+            status_code=500,
+            detail={"message": "Failed to update employee", "errors": [str(e)]}
+        )
+
+
+@router.delete("/employees/{employee_id}", status_code=204)
+async def delete_employee(employee_id: str):
+    """
+    Delete an employee by ID.
+    
+    Args:
+        employee_id: The employee ID to delete
+        
+    Returns:
+        Empty response with 204 status on success
+        
+    Raises:
+        HTTPException: If employee not found
+    """
+    try:
+        success = storage.deleteEmployee(employee_id)
+        if not success:
+            raise HTTPException(
+                status_code=404,
+                detail={"message": "Employee not found"}
+            )
+        # Return 204 No Content on successful deletion
+        return Response(status_code=204)
+    except Exception as e:
+        if "not found" in str(e).lower():
+            raise HTTPException(
+                status_code=404,
+                detail={"message": "Employee not found"}
+            )
+        raise HTTPException(
+            status_code=500,
+            detail={"message": "Failed to delete employee", "errors": [str(e)]}
+        )

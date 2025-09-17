@@ -4,7 +4,7 @@ Uses custom rounding to match JavaScript Math.round() behavior.
 """
 from typing import Union
 from datetime import datetime
-from backend.app.models.schemas import SalaryInput, SalaryResult
+from ..models.schemas import SalaryInput, SalaryResult
 
 
 # Vietnamese tax brackets for 2024

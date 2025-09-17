@@ -381,7 +381,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
               Overtime Hours
             </h3>
             
-            {/* First row: OT15, OT20, OT30, Total OT hours */}
+            {/* First row: OT15, OT20, OT30, Allowance tính */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-10">
               <div className="space-y-1">
                 <Label htmlFor="ot15">OT15</Label>
@@ -432,6 +432,40 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
               </div>
               
               <div className="space-y-1">
+                <Label htmlFor="allowanceTax">Allowance tính</Label>
+                <Input
+                  id="allowanceTax"
+                  type="text"
+                  data-testid="input-allowance-tax"
+                  value={
+                    focusedField === "allowanceTax"
+                      ? rawInputValues.allowanceTax || form.watch("allowanceTax")?.toString() || ""
+                      : formatNumber(form.watch("allowanceTax") || 0)
+                  }
+                  onChange={(e) => {
+                    const inputValue = e.target.value;
+                    setRawInputValues(prev => ({ ...prev, allowanceTax: inputValue }));
+                    const value = parseFormattedNumber(inputValue);
+                    form.setValue("allowanceTax", value, { shouldValidate: true });
+                  }}
+                  onFocus={() => {
+                    setFocusedField("allowanceTax");
+                    if (!rawInputValues.allowanceTax && form.watch("allowanceTax")) {
+                      setRawInputValues(prev => ({ ...prev, allowanceTax: form.watch("allowanceTax").toString() }));
+                    }
+                  }}
+                  onBlur={() => {
+                    setFocusedField(null);
+                    setRawInputValues(prev => ({ ...prev, allowanceTax: "" }));
+                  }}
+                  className="w-full"
+                />
+              </div>
+            </div>
+            
+            {/* Second row: Total OT hours, OT none pay PIT, OT pay PIT, Total Salary */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-10">
+              <div className="space-y-1">
                 <Label htmlFor="totalOTHours">Total OT hours</Label>
                 <Input
                   id="totalOTHours"
@@ -442,10 +476,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                   className="w-full"
                 />
               </div>
-            </div>
-            
-            {/* Second row: OT none pay PIT, OT pay PIT, Allowance tính, Total Salary */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-10">
+              
               <div className="space-y-1">
                 <Label htmlFor="overtimeNonePayPIT">OT none pay PIT</Label>
                 <Input
@@ -478,37 +509,6 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                     return formatNumber(Math.floor((augSalary / 22 / 8) * (ot15 + ot20 + ot30)));
                   })()}
                   readOnly
-                  className="w-full"
-                />
-              </div>
-              
-              <div className="space-y-1">
-                <Label htmlFor="allowanceTax">Allowance tính</Label>
-                <Input
-                  id="allowanceTax"
-                  type="text"
-                  data-testid="input-allowance-tax"
-                  value={
-                    focusedField === "allowanceTax"
-                      ? rawInputValues.allowanceTax || form.watch("allowanceTax")?.toString() || ""
-                      : formatNumber(form.watch("allowanceTax") || 0)
-                  }
-                  onChange={(e) => {
-                    const inputValue = e.target.value;
-                    setRawInputValues(prev => ({ ...prev, allowanceTax: inputValue }));
-                    const value = parseFormattedNumber(inputValue);
-                    form.setValue("allowanceTax", value, { shouldValidate: true });
-                  }}
-                  onFocus={() => {
-                    setFocusedField("allowanceTax");
-                    if (!rawInputValues.allowanceTax && form.watch("allowanceTax")) {
-                      setRawInputValues(prev => ({ ...prev, allowanceTax: form.watch("allowanceTax").toString() }));
-                    }
-                  }}
-                  onBlur={() => {
-                    setFocusedField(null);
-                    setRawInputValues(prev => ({ ...prev, allowanceTax: "" }));
-                  }}
                   className="w-full"
                 />
               </div>

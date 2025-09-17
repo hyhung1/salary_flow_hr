@@ -5,7 +5,7 @@ Implements all endpoints matching the Express TypeScript backend.
 import csv
 import io
 from typing import List, Optional
-from fastapi import APIRouter, HTTPException, Response
+from fastapi import APIRouter, HTTPException, Response, UploadFile, File
 from fastapi.responses import StreamingResponse
 
 from ..models.schemas import (
@@ -17,6 +17,7 @@ from ..models.schemas import (
     TaxBracket
 )
 from ..services.calculator import calculate_salary
+from ..services.excel_parser import parse_excel_file, validate_employee_data
 from ..storage.mem import storage
 
 # Create router with /api prefix
@@ -306,4 +307,78 @@ async def delete_employee(employee_id: str):
         raise HTTPException(
             status_code=500,
             detail={"message": "Failed to delete employee", "errors": [str(e)]}
+        )
+
+
+@router.post("/employees/upload-excel")
+async def upload_excel_file(file: UploadFile = File(...)):
+    """
+    Upload an Excel file to import multiple employees.
+    
+    Args:
+        file: Excel file containing employee data
+        
+    Returns:
+        List of created employees and any errors
+        
+    Raises:
+        HTTPException: If file is invalid or processing fails
+    """
+    # Validate file extension
+    if not file.filename.endswith(('.xlsx', '.xls')):
+        raise HTTPException(
+            status_code=400,
+            detail={"message": "Invalid file type. Please upload an Excel file (.xlsx or .xls)"}
+        )
+    
+    try:
+        # Read file content
+        content = await file.read()
+        
+        # Parse Excel file
+        employee_data_list = parse_excel_file(content)
+        
+        if not employee_data_list:
+            raise HTTPException(
+                status_code=400,
+                detail={"message": "No valid employee data found in the Excel file"}
+            )
+        
+        # Process each employee
+        created_employees = []
+        errors = []
+        
+        for idx, employee_data in enumerate(employee_data_list):
+            try:
+                # Validate employee data
+                validated_data = validate_employee_data(employee_data)
+                
+                # Add employee to storage
+                created_employee = storage.addEmployee(validated_data)
+                created_employees.append(created_employee)
+                
+            except Exception as e:
+                errors.append({
+                    "row": idx + 1,
+                    "employeeNo": employee_data.get("employeeNo", "Unknown"),
+                    "name": employee_data.get("name", "Unknown"),
+                    "error": str(e)
+                })
+        
+        # Return result summary
+        return {
+            "success": True,
+            "message": f"Successfully imported {len(created_employees)} employees",
+            "imported": len(created_employees),
+            "failed": len(errors),
+            "employees": created_employees,
+            "errors": errors
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail={"message": f"Failed to process Excel file: {str(e)}"}
         )

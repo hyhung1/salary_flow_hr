@@ -205,7 +205,7 @@ export function SalaryResults({ result }: SalaryResultsProps) {
                 </span>
               </div>
               <div className="flex justify-between py-2 border-b border-border/50">
-                <span className="text-muted-foreground">Employee Insurance (10.5%)</span>
+                <span className="text-muted-foreground">Insurance - Employee's pay (10.5%)</span>
                 <span className="font-medium text-red-600" data-testid="text-employee-insurance">
                   {formatCurrencyWithUnit(result.employeeInsurance)}
                 </span>

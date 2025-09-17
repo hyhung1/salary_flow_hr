@@ -126,7 +126,7 @@ export function EmployeeTable({ onAddEmployee, currentCalculation }: EmployeeTab
                   <TableHead className="sticky top-0 bg-background text-right">Aug's Salary</TableHead>
                   <TableHead className="sticky top-0 bg-background text-right">Total OT hours</TableHead>
                   <TableHead className="sticky top-0 bg-background text-right">Personal Income Tax</TableHead>
-                  <TableHead className="sticky top-0 bg-background text-right">Insurance (10.5%)</TableHead>
+                  <TableHead className="sticky top-0 bg-background text-right">Insurance - Employee's pay (10.5%)</TableHead>
                   <TableHead className="sticky top-0 bg-background text-right">Total Net Income</TableHead>
                 </TableRow>
               </TableHeader>

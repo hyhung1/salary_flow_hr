@@ -342,7 +342,7 @@ export function SalaryForm({ resetTrigger, onCalculationChange }: SalaryFormProp
               </div>
               
               <div className="space-y-1">
-                <Label htmlFor="insuranceEmployee" className="block min-h-[24px] text-sm">Insurance (10.5%)</Label>
+                <Label htmlFor="insuranceEmployee" className="block min-h-[24px] text-sm">Insurance - Employee's pay (10.5%)</Label>
                 <Input
                   id="insuranceEmployee"
                   type="text"

@@ -423,7 +423,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="insuranceEmployee">Insurance contribution - Employee's pay (10.5%)</Label>
+                <Label htmlFor="insuranceEmployee" className="block min-h-[40px]">Insurance contribution - Employee's pay (10.5%)</Label>
                 <Input
                   id="insuranceEmployee"
                   type="text"
@@ -435,7 +435,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
               </div>
               
               <div className="space-y-2">
-                <Label htmlFor="doanPhi">Đoàn phí</Label>
+                <Label htmlFor="doanPhi" className="block min-h-[40px]">Đoàn phí</Label>
                 <Input
                   id="doanPhi"
                   type="text"

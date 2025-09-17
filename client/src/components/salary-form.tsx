@@ -332,7 +332,13 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                 <Input
                   id="overtimePayPIT"
                   type="text"
-                  value={formatNumber(Math.floor(((form.watch("salary") || 0) / 21 * 20) / 22 / 8 * ((form.watch("ot15") || 0) + (form.watch("ot20") || 0) + (form.watch("ot30") || 0))))}
+                  value={(() => {
+                    const augSalary = (form.watch("salary") || 0) / 21 * 20;
+                    const ot15 = form.watch("ot15") || 0;
+                    const ot20 = form.watch("ot20") || 0;
+                    const ot30 = form.watch("ot30") || 0;
+                    return formatNumber(Math.floor((augSalary / 22 / 8) * (ot15 + ot20 + ot30)));
+                  })()}
                   readOnly
                   data-testid="input-overtime-pay-pit"
                   className="w-full"

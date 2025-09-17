@@ -14,30 +14,46 @@ export function formatNumber(value: number | string): string {
 }
 
 export function parseFormattedNumber(value: string): number {
-  // Smart parsing for large numbers to improve editing experience
-  const originalValue = value;
-  
   // Remove all formatting except numbers and minus sign
   const cleaned = value.replace(/[^\d-]/g, '');
   
-  // If the input looks like they're editing just the first few digits of a large number
-  // (e.g., changing "1.000.000" to "2" intending "2.000.000")
+  // If the cleaned string is empty, return 0
+  if (cleaned === '' || cleaned === '-') {
+    return 0;
+  }
+  
+  // Smart parsing only when adding/changing digits at the beginning
+  const originalValue = value;
   if (originalValue.includes('.') || originalValue.includes(',')) {
     const parts = originalValue.split(/[.,]/);
-    if (parts.length > 1) {
-      // Check if user is editing just the first part
-      if (parts[0].length <= 3 && cleaned.length <= parts[0].length) {
-        // User is likely editing the first part of a formatted number
-        // Preserve the magnitude (thousands, millions, etc.)
-        const firstPart = cleaned.substring(0, parts[0].length);
+    
+    // Only apply smart parsing if:
+    // 1. We have multiple parts (thousands, millions, etc.)
+    // 2. The first part is being edited (not deleted completely)
+    // 3. The cleaned length suggests we're replacing, not deleting
+    if (parts.length > 1 && parts[0].length > 0 && cleaned.length > 0 && cleaned.length <= 3) {
+      // Check if this looks like a replacement (e.g., changing "1.000.000" to "2.000.000")
+      // Not a deletion (which would have more remaining digits)
+      const expectedRemainingDigits = (parts.length - 1) * 3;
+      
+      // If we have significantly fewer digits than expected, it's likely a deletion
+      // In that case, just parse normally
+      if (cleaned.length < expectedRemainingDigits) {
+        const parsed = parseInt(cleaned, 10);
+        return isNaN(parsed) ? 0 : parsed;
+      }
+      
+      // Smart parsing for replacements
+      if (cleaned.length <= parts[0].length) {
+        const firstPart = cleaned;
         const magnitude = Math.pow(1000, parts.length - 1);
-        const parsed = parseInt(firstPart || '0', 10) * magnitude;
+        const parsed = parseInt(firstPart, 10) * magnitude;
         return isNaN(parsed) ? 0 : parsed;
       }
     }
   }
   
-  // Default parsing for regular numbers or full edits
+  // Default parsing for regular numbers
   const parsed = parseInt(cleaned, 10);
   return isNaN(parsed) ? 0 : parsed;
 }

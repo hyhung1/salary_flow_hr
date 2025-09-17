@@ -1,4 +1,5 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { useEffect, useRef } from "react";
 import { SelectEmployee } from "@shared/schema";
 import {
   Table,
@@ -10,8 +11,10 @@ import {
 } from "@/components/ui/table";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Trash2, Users, UserPlus } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Trash2, Users, UserPlus, Check, AlertTriangle, RotateCcw } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useState } from "react";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
@@ -82,17 +85,17 @@ export function EmployeeTable({ onAddEmployee, currentCalculation }: EmployeeTab
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
-      toast({
-        title: "Success",
-        description: "Employee updated successfully",
-      });
+      // Note: Success toast is handled by individual mutation calls (auto-update vs manual)
     },
     onError: () => {
-      toast({
-        title: "Error",
-        description: "Failed to update employee",
-        variant: "destructive",
-      });
+      // Show error toast for manual retries only
+      if (lastTriggerRef.current === 'manual') {
+        toast({
+          title: "Error",
+          description: "Failed to update employee",
+          variant: "destructive",
+        });
+      }
     },
   });
 
@@ -100,6 +103,126 @@ export function EmployeeTable({ onAddEmployee, currentCalculation }: EmployeeTab
   const existingEmployee = currentCalculation
     ? employees.find(emp => emp.employeeNo === currentCalculation.employeeNo)
     : null;
+
+  // Auto-update state management
+  const lastSyncedHashRef = useRef<Record<string, string>>({});
+  const pendingHashRef = useRef<Record<string, string>>({});
+  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [autoUpdateStatus, setAutoUpdateStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const lastTriggerRef = useRef<'auto' | 'manual'>('auto');
+  
+  // Create hash from calculation data (excluding volatile fields)
+  const createCalculationHash = (calc: any) => {
+    const { calculatedAt, id, ...stableFields } = calc;
+    return JSON.stringify(stableFields);
+  };
+  
+  // Helper function to schedule a save
+  const scheduleSave = (employeeId: string, employeeNo: string, hashToSave: string) => {
+    lastTriggerRef.current = 'auto';
+    setAutoUpdateStatus('saving');
+    
+    debounceTimerRef.current = setTimeout(() => {
+      updateCurrentEmployee.mutate(employeeId, {
+        onSuccess: () => {
+          lastSyncedHashRef.current[employeeNo] = hashToSave;
+          setAutoUpdateStatus('saved');
+          // Reset to idle after 2 seconds
+          setTimeout(() => setAutoUpdateStatus('idle'), 2000);
+          
+          // Check if there are newer changes to save
+          const latestPendingHash = pendingHashRef.current[employeeNo];
+          if (latestPendingHash && latestPendingHash !== hashToSave) {
+            scheduleSave(employeeId, employeeNo, latestPendingHash);
+          }
+        },
+        onError: () => {
+          setAutoUpdateStatus('error');
+        }
+      });
+    }, 800); // 800ms debounce
+  };
+  
+  // Auto-update effect for existing employees
+  useEffect(() => {
+    // Clear any existing timer
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+    }
+    
+    // Only auto-update if:
+    // 1. Not loading
+    // 2. Current calculation exists
+    // 3. Existing employee found
+    // 4. Not in error state (to prevent infinite retries)
+    if (isLoading || !currentCalculation || !existingEmployee || autoUpdateStatus === 'error') {
+      return;
+    }
+    
+    const currentHash = createCalculationHash(currentCalculation);
+    const lastHash = lastSyncedHashRef.current[existingEmployee.employeeNo];
+    
+    // Always track the latest hash
+    pendingHashRef.current[existingEmployee.employeeNo] = currentHash;
+    
+    // Initialize baseline on first encounter by comparing with server data
+    if (lastHash === undefined) {
+      // Create hash from existing employee data for comparison
+      const serverHash = createCalculationHash({
+        employeeNo: existingEmployee.employeeNo,
+        name: existingEmployee.name,
+        salary: existingEmployee.salary,
+        bonus: existingEmployee.bonus,
+        allowanceTax: existingEmployee.allowanceTax,
+        ot15: existingEmployee.ot15,
+        ot20: existingEmployee.ot20,
+        ot30: existingEmployee.ot30,
+        dependants: existingEmployee.dependants,
+        advance: existingEmployee.advance
+      });
+      
+      lastSyncedHashRef.current[existingEmployee.employeeNo] = serverHash;
+      
+      // If current form differs from server data, schedule an update
+      if (currentHash !== serverHash && !updateCurrentEmployee.isPending) {
+        scheduleSave(existingEmployee.id, existingEmployee.employeeNo, currentHash);
+      }
+      return;
+    }
+    
+    // Only update if hash has changed and not currently saving
+    if (currentHash !== lastHash && !updateCurrentEmployee.isPending) {
+      scheduleSave(existingEmployee.id, existingEmployee.employeeNo, currentHash);
+    }
+    
+    // Cleanup timer on unmount or dependency change
+    return () => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
+    };
+  }, [currentCalculation, existingEmployee, isLoading, updateCurrentEmployee.isPending, autoUpdateStatus]);
+  
+  // Manual retry function
+  const retryUpdate = () => {
+    if (currentCalculation && existingEmployee) {
+      const currentHash = createCalculationHash(currentCalculation);
+      lastTriggerRef.current = 'manual';
+      setAutoUpdateStatus('saving');
+      
+      updateCurrentEmployee.mutate(existingEmployee.id, {
+        onSuccess: () => {
+          lastSyncedHashRef.current[existingEmployee.employeeNo] = currentHash;
+          pendingHashRef.current[existingEmployee.employeeNo] = currentHash;
+          setAutoUpdateStatus('saved');
+          setTimeout(() => setAutoUpdateStatus('idle'), 2000);
+        },
+        onError: () => {
+          setAutoUpdateStatus('error');
+        }
+      });
+    }
+  };
 
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat("vi-VN", {
@@ -123,25 +246,36 @@ export function EmployeeTable({ onAddEmployee, currentCalculation }: EmployeeTab
           </div>
           {currentCalculation && (
             isLoading ? (
-              <Button
-                size="sm"
-                disabled={true}
-                data-testid="button-loading"
-              >
-                <UserPlus className="mr-2 h-4 w-4" />
+              <Badge variant="secondary" data-testid="status-loading">
+                <UserPlus className="mr-1 h-3 w-3" />
                 Loading...
-              </Button>
+              </Badge>
             ) : existingEmployee ? (
-              <Button
-                size="sm"
-                onClick={() => updateCurrentEmployee.mutate(existingEmployee.id)}
-                disabled={updateCurrentEmployee.isPending}
-                data-testid="button-update-employee"
-                variant="outline"
-              >
-                <UserPlus className="mr-2 h-4 w-4" />
-                Update
-              </Button>
+              <div className="flex items-center space-x-2">
+                {autoUpdateStatus === 'saving' && (
+                  <Badge variant="secondary" data-testid="status-saving">
+                    <RotateCcw className="mr-1 h-3 w-3 animate-spin" />
+                    Saving...
+                  </Badge>
+                )}
+                {autoUpdateStatus === 'saved' && (
+                  <Badge variant="default" data-testid="status-saved">
+                    <Check className="mr-1 h-3 w-3" />
+                    Auto-saved
+                  </Badge>
+                )}
+                {autoUpdateStatus === 'error' && (
+                  <Button
+                    size="sm"
+                    variant="destructive"
+                    onClick={retryUpdate}
+                    data-testid="button-retry"
+                  >
+                    <AlertTriangle className="mr-1 h-3 w-3" />
+                    Retry
+                  </Button>
+                )}
+              </div>
             ) : (
               <Button
                 size="sm"

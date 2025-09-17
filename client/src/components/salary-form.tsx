@@ -224,6 +224,8 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                   data-testid="input-he-so"
                   className="w-full"
                 />
+                {/* Placeholder to maintain consistent height alignment with other fields */}
+                <div className="h-5"></div>
               </div>
               
               <div className="space-y-2">

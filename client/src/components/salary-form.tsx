@@ -544,8 +544,39 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
               After Tax
             </h3>
             
-            {/* Row: Assessable income, Personal Income tax, Trừ Adv, Đoàn phí, Total Net Income */}
+            {/* Row: Trừ Adv, Assessable income, Personal Income tax, Đoàn phí, Total Net Income */}
             <div className="grid grid-cols-2 md:grid-cols-5 gap-10">
+              <div className="space-y-1">
+                <Label htmlFor="advance">Trừ Adv</Label>
+                <Input
+                  id="advance"
+                  type="text"
+                  value={
+                    focusedField === "advance"
+                      ? rawInputValues.advance || form.watch("advance")?.toString() || ""
+                      : formatNumberWithVND(form.watch("advance") || 0)
+                  }
+                  onChange={(e) => {
+                    const inputValue = e.target.value;
+                    setRawInputValues(prev => ({ ...prev, advance: inputValue }));
+                    const value = parseFormattedNumber(inputValue);
+                    form.setValue("advance", value, { shouldValidate: true });
+                  }}
+                  onFocus={() => {
+                    setFocusedField("advance");
+                    if (!rawInputValues.advance && form.watch("advance")) {
+                      setRawInputValues(prev => ({ ...prev, advance: form.watch("advance").toString() }));
+                    }
+                  }}
+                  onBlur={() => {
+                    setFocusedField(null);
+                    setRawInputValues(prev => ({ ...prev, advance: "" }));
+                  }}
+                  data-testid="input-advance"
+                  className="w-full"
+                />
+              </div>
+              
               <div className="space-y-1">
                 <Label htmlFor="assessableIncome">Assessable income</Label>
                 <Input
@@ -617,37 +648,6 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                   })()}
                   readOnly
                   data-testid="input-personal-income-tax"
-                  className="w-full"
-                />
-              </div>
-              
-              <div className="space-y-1">
-                <Label htmlFor="advance">Trừ Adv</Label>
-                <Input
-                  id="advance"
-                  type="text"
-                  value={
-                    focusedField === "advance"
-                      ? rawInputValues.advance || form.watch("advance")?.toString() || ""
-                      : formatNumberWithVND(form.watch("advance") || 0)
-                  }
-                  onChange={(e) => {
-                    const inputValue = e.target.value;
-                    setRawInputValues(prev => ({ ...prev, advance: inputValue }));
-                    const value = parseFormattedNumber(inputValue);
-                    form.setValue("advance", value, { shouldValidate: true });
-                  }}
-                  onFocus={() => {
-                    setFocusedField("advance");
-                    if (!rawInputValues.advance && form.watch("advance")) {
-                      setRawInputValues(prev => ({ ...prev, advance: form.watch("advance").toString() }));
-                    }
-                  }}
-                  onBlur={() => {
-                    setFocusedField(null);
-                    setRawInputValues(prev => ({ ...prev, advance: "" }));
-                  }}
-                  data-testid="input-advance"
                   className="w-full"
                 />
               </div>

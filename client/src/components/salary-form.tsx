@@ -10,7 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Calculator, Eraser, Edit } from "lucide-react";
 import { salaryInputSchema, type SalaryInput, type SalaryResult } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
-import { formatNumber } from "@/lib/salary-calculator";
+import { formatNumber, parseFormattedNumber } from "@/lib/salary-calculator";
 
 interface SalaryFormProps {
   onCalculationComplete: (result: SalaryResult) => void;
@@ -154,9 +154,13 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                 <Label htmlFor="salary">Base Salary (VND)</Label>
                 <Input
                   id="salary"
-                  type="number"
+                  type="text"
                   data-testid="input-base-salary"
-                  {...form.register("salary", { valueAsNumber: true })}
+                  value={form.watch("salary") || form.watch("salary") === 0 ? formatNumber(form.watch("salary")) : ""}
+                  onChange={(e) => {
+                    const value = parseFormattedNumber(e.target.value);
+                    form.setValue("salary", value, { shouldValidate: true });
+                  }}
                   className="w-full"
                 />
                 {form.formState.errors.salary && (
@@ -168,9 +172,13 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                 <Label htmlFor="bonus">Bonus (VND)</Label>
                 <Input
                   id="bonus"
-                  type="number"
+                  type="text"
                   data-testid="input-bonus"
-                  {...form.register("bonus", { valueAsNumber: true })}
+                  value={form.watch("bonus") || form.watch("bonus") === 0 ? formatNumber(form.watch("bonus")) : ""}
+                  onChange={(e) => {
+                    const value = parseFormattedNumber(e.target.value);
+                    form.setValue("bonus", value, { shouldValidate: true });
+                  }}
                   className="w-full"
                 />
                 {form.formState.errors.bonus && (
@@ -182,9 +190,13 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                 <Label htmlFor="allowanceTax">Taxable Allowance (VND)</Label>
                 <Input
                   id="allowanceTax"
-                  type="number"
+                  type="text"
                   data-testid="input-allowance"
-                  {...form.register("allowanceTax", { valueAsNumber: true })}
+                  value={form.watch("allowanceTax") || form.watch("allowanceTax") === 0 ? formatNumber(form.watch("allowanceTax")) : ""}
+                  onChange={(e) => {
+                    const value = parseFormattedNumber(e.target.value);
+                    form.setValue("allowanceTax", value, { shouldValidate: true });
+                  }}
                   className="w-full"
                 />
                 {form.formState.errors.allowanceTax && (
@@ -289,9 +301,13 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
               <Label htmlFor="advance">Advance Payment (VND)</Label>
               <Input
                 id="advance"
-                type="number"
+                type="text"
                 data-testid="input-advance"
-                {...form.register("advance", { valueAsNumber: true })}
+                value={form.watch("advance") || form.watch("advance") === 0 ? formatNumber(form.watch("advance")) : ""}
+                onChange={(e) => {
+                  const value = parseFormattedNumber(e.target.value);
+                  form.setValue("advance", value, { shouldValidate: true });
+                }}
                 className="w-full"
               />
               {form.formState.errors.advance && (

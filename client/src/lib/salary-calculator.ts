@@ -22,38 +22,10 @@ export function parseFormattedNumber(value: string): number {
     return 0;
   }
   
-  // Smart parsing only when adding/changing digits at the beginning
-  const originalValue = value;
-  if (originalValue.includes('.') || originalValue.includes(',')) {
-    const parts = originalValue.split(/[.,]/);
-    
-    // Only apply smart parsing if:
-    // 1. We have multiple parts (thousands, millions, etc.)
-    // 2. The first part is being edited (not deleted completely)
-    // 3. The cleaned length suggests we're replacing, not deleting
-    if (parts.length > 1 && parts[0].length > 0 && cleaned.length > 0 && cleaned.length <= 3) {
-      // Check if this looks like a replacement (e.g., changing "1.000.000" to "2.000.000")
-      // Not a deletion (which would have more remaining digits)
-      const expectedRemainingDigits = (parts.length - 1) * 3;
-      
-      // If we have significantly fewer digits than expected, it's likely a deletion
-      // In that case, just parse normally
-      if (cleaned.length < expectedRemainingDigits) {
-        const parsed = parseInt(cleaned, 10);
-        return isNaN(parsed) ? 0 : parsed;
-      }
-      
-      // Smart parsing for replacements
-      if (cleaned.length <= parts[0].length) {
-        const firstPart = cleaned;
-        const magnitude = Math.pow(1000, parts.length - 1);
-        const parsed = parseInt(firstPart, 10) * magnitude;
-        return isNaN(parsed) ? 0 : parsed;
-      }
-    }
-  }
-  
-  // Default parsing for regular numbers
+  // Simply parse the cleaned number - no smart parsing
+  // This ensures that when user deletes digits, the remaining value is preserved
+  // For example: "800.000" -> delete "8" -> "00.000" -> cleaned "00000" -> 0
+  // But we want to preserve partial values properly
   const parsed = parseInt(cleaned, 10);
   return isNaN(parsed) ? 0 : parsed;
 }

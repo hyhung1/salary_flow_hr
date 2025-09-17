@@ -25,6 +25,7 @@ export interface SalaryFormRef {
 export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: SalaryFormProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [focusedField, setFocusedField] = useState<string | null>(null);
 
   const emptyValues = useMemo(() => ({
     employeeNo: "",
@@ -207,8 +208,17 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                   id="salary"
                   type="text"
                   data-testid="input-base-salary"
-                  value={form.watch("salary") || form.watch("salary") === 0 ? formatNumber(form.watch("salary")) : ""}
-                  onChange={(e) => handleFormattedNumberChange(e, "salary")}
+                  value={
+                    focusedField === "salary"
+                      ? form.watch("salary")?.toString() || ""
+                      : (form.watch("salary") || form.watch("salary") === 0 ? formatNumber(form.watch("salary")) : "")
+                  }
+                  onChange={(e) => {
+                    const value = parseFormattedNumber(e.target.value);
+                    form.setValue("salary", value, { shouldValidate: true });
+                  }}
+                  onFocus={() => setFocusedField("salary")}
+                  onBlur={() => setFocusedField(null)}
                   className="w-full"
                 />
                 {form.formState.errors.salary && (
@@ -240,8 +250,17 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                   id="bonus"
                   type="text"
                   data-testid="input-bonus"
-                  value={form.watch("bonus") || form.watch("bonus") === 0 ? formatNumber(form.watch("bonus")) : ""}
-                  onChange={(e) => handleFormattedNumberChange(e, "bonus")}
+                  value={
+                    focusedField === "bonus" 
+                      ? form.watch("bonus")?.toString() || ""
+                      : (form.watch("bonus") || form.watch("bonus") === 0 ? formatNumber(form.watch("bonus")) : "")
+                  }
+                  onChange={(e) => {
+                    const value = parseFormattedNumber(e.target.value);
+                    form.setValue("bonus", value, { shouldValidate: true });
+                  }}
+                  onFocus={() => setFocusedField("bonus")}
+                  onBlur={() => setFocusedField(null)}
                   className="w-full"
                 />
                 {form.formState.errors.bonus && (
@@ -460,8 +479,17 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                   id="allowanceTax"
                   type="text"
                   data-testid="input-allowance-tax"
-                  value={formatNumber(form.watch("allowanceTax") || 0)}
-                  onChange={(e) => handleFormattedNumberChange(e, "allowanceTax")}
+                  value={
+                    focusedField === "allowanceTax"
+                      ? form.watch("allowanceTax")?.toString() || ""
+                      : formatNumber(form.watch("allowanceTax") || 0)
+                  }
+                  onChange={(e) => {
+                    const value = parseFormattedNumber(e.target.value);
+                    form.setValue("allowanceTax", value, { shouldValidate: true });
+                  }}
+                  onFocus={() => setFocusedField("allowanceTax")}
+                  onBlur={() => setFocusedField(null)}
                   className="w-full"
                 />
               </div>
@@ -507,8 +535,17 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                 <Input
                   id="allowanceTaxAfter"
                   type="text"
-                  value={formatNumber(form.watch("allowanceTax") || 0)}
-                  onChange={(e) => handleFormattedNumberChange(e, "allowanceTax")}
+                  value={
+                    focusedField === "allowanceTaxAfter"
+                      ? form.watch("allowanceTax")?.toString() || ""
+                      : formatNumber(form.watch("allowanceTax") || 0)
+                  }
+                  onChange={(e) => {
+                    const value = parseFormattedNumber(e.target.value);
+                    form.setValue("allowanceTax", value, { shouldValidate: true });
+                  }}
+                  onFocus={() => setFocusedField("allowanceTaxAfter")}
+                  onBlur={() => setFocusedField(null)}
                   data-testid="input-allowance-tax-after"
                   className="w-full"
                 />
@@ -593,8 +630,17 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                 <Input
                   id="advance"
                   type="text"
-                  value={formatNumber(form.watch("advance") || 0)}
-                  onChange={(e) => handleFormattedNumberChange(e, "advance")}
+                  value={
+                    focusedField === "advance"
+                      ? form.watch("advance")?.toString() || ""
+                      : formatNumber(form.watch("advance") || 0)
+                  }
+                  onChange={(e) => {
+                    const value = parseFormattedNumber(e.target.value);
+                    form.setValue("advance", value, { shouldValidate: true });
+                  }}
+                  onFocus={() => setFocusedField("advance")}
+                  onBlur={() => setFocusedField(null)}
                   data-testid="input-advance"
                   className="w-full"
                 />

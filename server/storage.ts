@@ -26,6 +26,84 @@ export class MemStorage implements IStorage {
   constructor() {
     this.calculations = new Map();
     this.employees = new Map();
+    
+    // Add initial sample employee with calculated values
+    this.initializeSampleEmployee();
+  }
+  
+  private initializeSampleEmployee() {
+    // Sample values from the form
+    const salary = 10000000;
+    const bonus = 500000;
+    const allowanceTax = 200000;
+    const ot15 = 10;
+    const ot20 = 5;
+    const ot30 = 2;
+    const dependants = 2;
+    const advance = 0;
+    
+    // Calculate derived values
+    const augSalary = Math.round((salary / 21) * 20);
+    const overtimePayPIT = Math.floor((augSalary / 22 / 8) * (ot15 + ot20 + ot30));
+    const totalSalary = Math.round(augSalary + bonus + allowanceTax + overtimePayPIT);
+    const personalRelief = 11000000;
+    const dependentRelief = 4400000 * dependants;
+    const employeeInsurance = salary * 0.105;
+    const unionFee = Math.min(salary * 0.005, 234000);
+    const hesoCoeff = ot15 * 0.5 + ot20 + ot30 * 2;
+    const overtimePayNonPIT = Math.round((augSalary / 22 / 8) * hesoCoeff);
+    const assessableIncome = Math.max(0, totalSalary - (employeeInsurance + personalRelief + dependentRelief));
+    
+    // Calculate progressive tax
+    const TAX_BRACKETS = [
+      { limit: 5000000, rate: 0.05, deduction: 0 },
+      { limit: 10000000, rate: 0.10, deduction: 250000 },
+      { limit: 18000000, rate: 0.15, deduction: 750000 },
+      { limit: 32000000, rate: 0.20, deduction: 1650000 },
+      { limit: 52000000, rate: 0.25, deduction: 3250000 },
+      { limit: 80000000, rate: 0.30, deduction: 5850000 },
+      { limit: Infinity, rate: 0.35, deduction: 9850000 },
+    ];
+    
+    let pit = 0;
+    for (const { limit, rate, deduction } of TAX_BRACKETS) {
+      if (assessableIncome <= limit) {
+        pit = assessableIncome * rate - deduction;
+        break;
+      }
+    }
+    const personalIncomeTax = Math.round(Math.max(pit, 0));
+    const totalOTHours = ot15 + ot20 + ot30;
+    const totalNetIncome = Math.round(totalSalary - personalIncomeTax - employeeInsurance - unionFee + overtimePayNonPIT - advance);
+    
+    const sampleEmployee: SelectEmployee = {
+      id: "sample-001",
+      employeeNo: "VIVN-0001",
+      name: "Nguyễn Văn A",
+      augSalary,
+      totalOTHours,
+      totalNetIncome,
+      salary,
+      bonus,
+      allowanceTax,
+      ot15,
+      ot20,
+      ot30,
+      dependants,
+      advance,
+      overtimePayPIT,
+      totalSalary,
+      personalRelief,
+      dependentRelief,
+      assessableIncome,
+      personalIncomeTax,
+      employeeInsurance,
+      unionFee,
+      overtimePayNonPIT,
+      calculatedAt: new Date().toISOString(),
+    };
+    
+    this.employees.set(sampleEmployee.id, sampleEmployee);
   }
 
   async saveSalaryCalculation(calculation: SalaryResult): Promise<SalaryResult> {

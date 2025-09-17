@@ -72,6 +72,35 @@ export function EmployeeTable({ onAddEmployee, currentCalculation }: EmployeeTab
     },
   });
 
+  const updateCurrentEmployee = useMutation({
+    mutationFn: async (employeeId: string) => {
+      if (!currentCalculation) {
+        throw new Error("No calculation available");
+      }
+      const res = await apiRequest("PATCH", `/api/employees/${employeeId}`, currentCalculation);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
+      toast({
+        title: "Success",
+        description: "Employee updated successfully",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update employee",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Check if current calculation matches an existing employee
+  const existingEmployee = currentCalculation
+    ? employees.find(emp => emp.employeeNo === currentCalculation.employeeNo)
+    : null;
+
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat("vi-VN", {
       style: "currency",
@@ -93,15 +122,37 @@ export function EmployeeTable({ onAddEmployee, currentCalculation }: EmployeeTab
             <CardTitle>Employee List</CardTitle>
           </div>
           {currentCalculation && (
-            <Button
-              size="sm"
-              onClick={() => addCurrentAsEmployee.mutate()}
-              disabled={addCurrentAsEmployee.isPending}
-              data-testid="button-add-employee"
-            >
-              <UserPlus className="mr-2 h-4 w-4" />
-              Add Current
-            </Button>
+            isLoading ? (
+              <Button
+                size="sm"
+                disabled={true}
+                data-testid="button-loading"
+              >
+                <UserPlus className="mr-2 h-4 w-4" />
+                Loading...
+              </Button>
+            ) : existingEmployee ? (
+              <Button
+                size="sm"
+                onClick={() => updateCurrentEmployee.mutate(existingEmployee.id)}
+                disabled={updateCurrentEmployee.isPending}
+                data-testid="button-update-employee"
+                variant="outline"
+              >
+                <UserPlus className="mr-2 h-4 w-4" />
+                Update
+              </Button>
+            ) : (
+              <Button
+                size="sm"
+                onClick={() => addCurrentAsEmployee.mutate()}
+                disabled={addCurrentAsEmployee.isPending}
+                data-testid="button-add-employee"
+              >
+                <UserPlus className="mr-2 h-4 w-4" />
+                Add Current
+              </Button>
+            )
           )}
         </div>
       </CardHeader>

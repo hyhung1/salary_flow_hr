@@ -241,7 +241,7 @@ export function SalaryForm({ onCalculationChange }: SalaryFormProps) {
             {/* First row */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-10">
               <div className="space-y-1">
-                <Label htmlFor="salary" className="block min-h-[24px]">Base Salary</Label>
+                <Label htmlFor="salary" className="block h-[40px]">Base Salary</Label>
                 <Input
                   id="salary"
                   type="text"
@@ -279,7 +279,7 @@ export function SalaryForm({ onCalculationChange }: SalaryFormProps) {
               </div>
               
               <div className="space-y-1">
-                <Label htmlFor="augSalary" className="block min-h-[24px]">Aug's Salary</Label>
+                <Label htmlFor="augSalary" className="block h-[40px]">Aug's Salary</Label>
                 <Input
                   id="augSalary"
                   type="text"
@@ -297,7 +297,7 @@ export function SalaryForm({ onCalculationChange }: SalaryFormProps) {
               </div>
               
               <div className="space-y-1">
-                <Label htmlFor="bonus" className="block min-h-[24px]">Bonus</Label>
+                <Label htmlFor="bonus" className="block h-[40px]">Bonus</Label>
                 <Input
                   id="bonus"
                   type="text"
@@ -335,7 +335,7 @@ export function SalaryForm({ onCalculationChange }: SalaryFormProps) {
               </div>
               
               <div className="space-y-1">
-                <Label htmlFor="insuranceEmployee" className="block min-h-[24px] leading-tight">Insurance - Employee's pay (10.5%)</Label>
+                <Label htmlFor="insuranceEmployee" className="block h-[40px] leading-tight">Insurance - Employee's pay (10.5%)</Label>
                 <Input
                   id="insuranceEmployee"
                   type="text"

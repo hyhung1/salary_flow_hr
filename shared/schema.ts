@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { pgTable, text, real, timestamp } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
 
 // Employee information schema
 export const employeeSchema = z.object({
@@ -73,6 +75,39 @@ export const salaryResultSchema = z.object({
 export type SalaryInput = z.infer<typeof salaryInputSchema>;
 export type SalaryResult = z.infer<typeof salaryResultSchema>;
 export type Employee = z.infer<typeof employeeSchema>;
+
+// Employee table for storing calculated salary records
+export const employees = pgTable("employees", {
+  id: text("id").primaryKey(),
+  employeeNo: text("employee_no").notNull(),
+  name: text("name").notNull(),
+  augSalary: real("aug_salary").notNull(), // "Aug's Salary" field
+  totalOTHours: real("total_ot_hours").notNull(), // Total overtime hours
+  totalNetIncome: real("total_net_income").notNull(), // Total net income
+  salary: real("salary").notNull(),
+  bonus: real("bonus").notNull(),
+  allowanceTax: real("allowance_tax").notNull(),
+  ot15: real("ot_15").notNull(),
+  ot20: real("ot_20").notNull(),
+  ot30: real("ot_30").notNull(),
+  dependants: real("dependants").notNull(),
+  advance: real("advance").notNull(),
+  overtimePayPIT: real("overtime_pay_pit").notNull(),
+  totalSalary: real("total_salary").notNull(),
+  personalRelief: real("personal_relief").notNull(),
+  dependentRelief: real("dependent_relief").notNull(),
+  assessableIncome: real("assessable_income").notNull(),
+  personalIncomeTax: real("personal_income_tax").notNull(),
+  employeeInsurance: real("employee_insurance").notNull(),
+  unionFee: real("union_fee").notNull(),
+  overtimePayNonPIT: real("overtime_pay_non_pit").notNull(),
+  calculatedAt: timestamp("calculated_at", { mode: "string" }).notNull(),
+});
+
+// Schema for inserting employees
+export const insertEmployeeSchema = createInsertSchema(employees).omit({ id: true });
+export type InsertEmployee = z.infer<typeof insertEmployeeSchema>;
+export type SelectEmployee = typeof employees.$inferSelect;
 
 // Tax bracket type for reference
 export type TaxBracket = {

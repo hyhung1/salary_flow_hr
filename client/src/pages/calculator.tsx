@@ -43,7 +43,7 @@ export default function SalaryCalculator() {
 
       {/* Main Content */}
       <main className="max-w-[140rem] mx-auto px-4 sm:px-6 lg:px-12 py-10">
-        <div className="grid grid-cols-1 2xl:grid-cols-[57%_43%] gap-8 2xl:pl-12">
+        <div className="grid grid-cols-1 2xl:grid-cols-[55%_45%] gap-8 2xl:pl-12">
           {/* Input Form Section */}
           <SalaryForm 
             onCalculationChange={handleCalculationComplete}

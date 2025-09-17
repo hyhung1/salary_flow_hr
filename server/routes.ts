@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { salaryInputSchema, type SalaryInput, type SalaryResult } from "@shared/schema";
+import { salaryInputSchema, insertEmployeeSchema, type SalaryInput, type SalaryResult } from "@shared/schema";
 
 // Vietnamese tax brackets for 2024
 const TAX_BRACKETS = [
@@ -129,6 +129,64 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get tax brackets (for reference)
   app.get("/api/salary/tax-brackets", (req, res) => {
     res.json(TAX_BRACKETS);
+  });
+
+  // Employee management endpoints
+  
+  // Get all employees
+  app.get("/api/employees", async (req, res) => {
+    try {
+      const employees = await storage.getAllEmployees();
+      res.json(employees);
+    } catch (error: any) {
+      res.status(500).json({ message: "Failed to retrieve employees" });
+    }
+  });
+
+  // Create new employee from calculation
+  app.post("/api/employees", async (req, res) => {
+    try {
+      const validatedEmployee = insertEmployeeSchema.parse(req.body);
+      const savedEmployee = await storage.saveEmployee(validatedEmployee);
+      res.json(savedEmployee);
+    } catch (error: any) {
+      res.status(400).json({ 
+        message: "Invalid employee data", 
+        errors: error.errors || [error.message] 
+      });
+    }
+  });
+
+  // Delete employee
+  app.delete("/api/employees/:id", async (req, res) => {
+    try {
+      const success = await storage.deleteEmployee(req.params.id);
+      if (success) {
+        res.status(204).send();
+      } else {
+        res.status(404).json({ message: "Employee not found" });
+      }
+    } catch (error: any) {
+      res.status(500).json({ message: "Failed to delete employee" });
+    }
+  });
+
+  // Update employee
+  app.patch("/api/employees/:id", async (req, res) => {
+    try {
+      const partialEmployee = insertEmployeeSchema.partial().parse(req.body);
+      const updatedEmployee = await storage.updateEmployee(req.params.id, partialEmployee);
+      if (updatedEmployee) {
+        res.json(updatedEmployee);
+      } else {
+        res.status(404).json({ message: "Employee not found" });
+      }
+    } catch (error: any) {
+      res.status(400).json({ 
+        message: "Invalid employee data", 
+        errors: error.errors || [error.message] 
+      });
+    }
   });
 
   const httpServer = createServer(app);

@@ -347,6 +347,54 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
             </div>
           </div>
 
+          {/* PIT Deductions */}
+          <div className="space-y-4">
+            <h3 className="text-lg font-medium">PIT Deductions</h3>
+            
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="pitPersonalRelief">Personal relief</Label>
+                <Input
+                  id="pitPersonalRelief"
+                  type="text"
+                  value={formatNumber(11000000)}
+                  readOnly
+                  data-testid="input-pit-personal-relief"
+                  className="w-full"
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="pitDependentRelief">Dependent relief</Label>
+                <Input
+                  id="pitDependentRelief"
+                  type="text"
+                  value={formatNumber(4400000 * (form.watch("dependants") || 0))}
+                  readOnly
+                  data-testid="input-pit-dependent-relief"
+                  className="w-full"
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="pitNonTaxableIncome">thu nhập ko tính thuế (PIT)</Label>
+                <Input
+                  id="pitNonTaxableIncome"
+                  type="text"
+                  value={(() => {
+                    const personalRelief = 11000000;
+                    const dependentRelief = 4400000 * (form.watch("dependants") || 0);
+                    const insuranceEmployee = Math.round((form.watch("salary") || 0) * 0.105);
+                    return formatNumber(personalRelief + dependentRelief + insuranceEmployee);
+                  })()}
+                  readOnly
+                  data-testid="input-pit-non-taxable-income"
+                  className="w-full"
+                />
+              </div>
+            </div>
+          </div>
+
           {/* Additional Deductions */}
           <div className="space-y-4">
             <h3 className="font-medium text-card-foreground border-l-4 border-primary pl-3">

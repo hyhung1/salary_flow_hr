@@ -26,7 +26,7 @@ export default function SalaryCalculator() {
     <div className="min-h-screen bg-gradient-to-br from-background to-muted">
       {/* Header */}
       <header className="bg-card border-b border-border shadow-sm">
-        <div className="max-w-[110rem] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-[125rem] mx-auto px-4 sm:px-6 lg:px-12">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center space-x-3">
               <div className="bg-primary text-primary-foreground p-2 rounded-lg">
@@ -56,8 +56,8 @@ export default function SalaryCalculator() {
       </header>
 
       {/* Main Content */}
-      <main className="max-w-[110rem] mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-12">
+      <main className="max-w-[125rem] mx-auto px-4 sm:px-6 lg:px-12 py-10">
+        <div className="grid grid-cols-1 2xl:grid-cols-2 gap-16">
           {/* Input Form Section */}
           <SalaryForm 
             onCalculationComplete={handleCalculationComplete} 

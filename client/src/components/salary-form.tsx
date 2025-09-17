@@ -136,6 +136,16 @@ export function SalaryForm({ onCalculationChange }: SalaryFormProps) {
     });
   }, [watchedValues, onCalculationChange]);
   
+  // Helper function for handling Enter key press
+  const handleKeyDown = useCallback((e: React.KeyboardEvent<HTMLInputElement>, fieldName: string) => {
+    if (e.key === 'Enter') {
+      // Trigger the same logic as onBlur - commit the current value
+      setFocusedField(null);
+      setRawInputValues(prev => ({ ...prev, [fieldName]: "" }));
+      e.currentTarget.blur(); // Remove focus from the input
+    }
+  }, []);
+
   // Helper function for handling formatted number input with cursor position management
   const handleFormattedNumberChange = useCallback((
     e: React.ChangeEvent<HTMLInputElement>, 
@@ -277,6 +287,7 @@ export function SalaryForm({ onCalculationChange }: SalaryFormProps) {
                     // Clear raw value on blur
                     setRawInputValues(prev => ({ ...prev, salary: "" }));
                   }}
+                  onKeyDown={(e) => handleKeyDown(e, "salary")}
                   className="w-full"
                 />
                 {form.formState.errors.salary && (
@@ -333,6 +344,7 @@ export function SalaryForm({ onCalculationChange }: SalaryFormProps) {
                     // Clear raw value on blur
                     setRawInputValues(prev => ({ ...prev, bonus: "" }));
                   }}
+                  onKeyDown={(e) => handleKeyDown(e, "bonus")}
                   className="w-full"
                 />
                 {form.formState.errors.bonus && (
@@ -502,6 +514,7 @@ export function SalaryForm({ onCalculationChange }: SalaryFormProps) {
                     setFocusedField(null);
                     setRawInputValues(prev => ({ ...prev, allowanceTax: "" }));
                   }}
+                  onKeyDown={(e) => handleKeyDown(e, "allowanceTax")}
                   className="w-full"
                 />
               </div>
@@ -616,6 +629,7 @@ export function SalaryForm({ onCalculationChange }: SalaryFormProps) {
                     setFocusedField(null);
                     setRawInputValues(prev => ({ ...prev, advance: "" }));
                   }}
+                  onKeyDown={(e) => handleKeyDown(e, "advance")}
                   data-testid="input-advance"
                   className="w-full"
                 />

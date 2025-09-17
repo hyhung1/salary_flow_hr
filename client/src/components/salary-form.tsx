@@ -115,7 +115,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
             </h3>
             
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
-              <div className="space-y-2">
+              <div className="space-y-1">
                 <Label htmlFor="employeeNo">Employee No.</Label>
                 <Input
                   id="employeeNo"
@@ -128,7 +128,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                 )}
               </div>
               
-              <div className="space-y-2">
+              <div className="space-y-1">
                 <Label htmlFor="name">Full Name</Label>
                 <Input
                   id="name"
@@ -151,7 +151,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
             
             {/* First row */}
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-10">
-              <div className="space-y-2">
+              <div className="space-y-1">
                 <Label htmlFor="salary" className="block min-h-[24px]">Base Salary</Label>
                 <Input
                   id="salary"
@@ -169,7 +169,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                 )}
               </div>
               
-              <div className="space-y-2">
+              <div className="space-y-1">
                 <Label htmlFor="augSalary" className="block min-h-[24px]">Aug's Salary</Label>
                 <Input
                   id="augSalary"
@@ -181,7 +181,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                 />
               </div>
               
-              <div className="space-y-2">
+              <div className="space-y-1">
                 <Label htmlFor="bonus" className="block min-h-[24px]">Bonus</Label>
                 <Input
                   id="bonus"
@@ -199,7 +199,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                 )}
               </div>
               
-              <div className="space-y-2">
+              <div className="space-y-1">
                 <Label htmlFor="allowanceTax" className="block min-h-[24px]">Allowance tính thuế</Label>
                 <Input
                   id="allowanceTax"
@@ -217,7 +217,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                 )}
               </div>
               
-              <div className="space-y-2">
+              <div className="space-y-1">
                 <Label htmlFor="doanPhi" className="block min-h-[24px]">Đoàn phí</Label>
                 <Input
                   id="doanPhi"
@@ -232,7 +232,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
             
             {/* Second row */}
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-10">
-              <div className="space-y-2">
+              <div className="space-y-1">
                 <Label htmlFor="personalRelief" className="block min-h-[40px]">Personal relief</Label>
                 <Input
                   id="personalRelief"
@@ -244,7 +244,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                 />
               </div>
               
-              <div className="space-y-2">
+              <div className="space-y-1">
                 <Label htmlFor="dependants" className="block min-h-[40px]">Dependants</Label>
                 <Input
                   id="dependants"
@@ -258,7 +258,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                 )}
               </div>
               
-              <div className="space-y-2">
+              <div className="space-y-1">
                 <Label htmlFor="dependentRelief" className="block min-h-[40px]">Dependent relief</Label>
                 <Input
                   id="dependentRelief"
@@ -270,7 +270,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                 />
               </div>
               
-              <div className="space-y-2">
+              <div className="space-y-1">
                 <Label htmlFor="insuranceEmployee" className="block min-h-[40px] text-sm">Insurance (10.5%)</Label>
                 <Input
                   id="insuranceEmployee"
@@ -282,7 +282,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                 />
               </div>
               
-              <div className="space-y-2">
+              <div className="space-y-1">
                 <Label htmlFor="pitNonTaxableIncome" className="block min-h-[40px]">thu nhập ko tính thuế (PIT)</Label>
                 <Input
                   id="pitNonTaxableIncome"
@@ -308,7 +308,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
             </h3>
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-10 mb-8">
-              <div className="space-y-2">
+              <div className="space-y-1">
                 <Label htmlFor="ot15">OT 1.5x (hours)</Label>
                 <Input
                   id="ot15"
@@ -324,7 +324,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                 )}
               </div>
               
-              <div className="space-y-2">
+              <div className="space-y-1">
                 <Label htmlFor="ot20">OT 2.0x (hours)</Label>
                 <Input
                   id="ot20"
@@ -340,7 +340,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                 )}
               </div>
               
-              <div className="space-y-2">
+              <div className="space-y-1">
                 <Label htmlFor="ot30">OT 3.0x (hours)</Label>
                 <Input
                   id="ot30"
@@ -358,7 +358,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
-              <div className="space-y-2">
+              <div className="space-y-1">
                 <Label htmlFor="totalOTHours">Total OT hours</Label>
                 <Input
                   id="totalOTHours"
@@ -370,7 +370,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                 />
               </div>
               
-              <div className="space-y-2">
+              <div className="space-y-1">
                 <Label htmlFor="overtimePayPIT">Over time Pay PIT</Label>
                 <Input
                   id="overtimePayPIT"
@@ -388,7 +388,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                 />
               </div>
               
-              <div className="space-y-2">
+              <div className="space-y-1">
                 <Label htmlFor="overtimeNonePayPIT">Over time none pay PIT</Label>
                 <Input
                   id="overtimeNonePayPIT"

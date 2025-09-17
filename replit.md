@@ -1,4 +1,4 @@
-# Vietnam Salary Calculator
+# VIVN Salary Calculator
 
 ## Overview
 

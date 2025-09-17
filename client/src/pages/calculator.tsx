@@ -34,7 +34,7 @@ export default function SalaryCalculator() {
               </div>
               <div>
                 <h1 className="text-xl font-semibold text-foreground">
-                  Vietnam Salary Calculator
+                  VIVN Salary Calculator
                 </h1>
                 <p className="text-sm text-muted-foreground">
                   Professional payroll calculation tool
@@ -60,8 +60,6 @@ export default function SalaryCalculator() {
         <div className="grid grid-cols-1 2xl:grid-cols-2 gap-16">
           {/* Input Form Section */}
           <SalaryForm 
-            onCalculationComplete={handleCalculationComplete} 
-            onClear={handleClearResults}
             resetTrigger={resetTrigger}
           />
 

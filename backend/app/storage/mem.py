@@ -3,6 +3,8 @@ Memory storage implementation for salary calculation application.
 Replicates the functionality of TypeScript MemStorage from server/storage.ts
 """
 import uuid
+import json
+import os
 from typing import Dict, List, Optional
 from datetime import datetime
 
@@ -26,19 +28,55 @@ class MemStorage:
         self._initialize_sample_employees()
     
     def _initialize_sample_employees(self):
-        """Initialize storage with 1 sample employee"""
+        """Initialize storage with sample employee from JSON file"""
+        # Load sample data from JSON file
+        json_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__)))), 'sample_info.json')
+        
+        try:
+            with open(json_path, 'r', encoding='utf-8') as f:
+                sample_info = json.load(f)
+        except FileNotFoundError:
+            print(f"Warning: {json_path} not found, using default values")
+            sample_info = {
+                "salary": 10000000,
+                "bonus": 500000,
+                "dependants": 1,
+                "personalRelief": 11000000,
+                "dependentRelief": 4400000,
+                "ot15": 10,
+                "ot20": 5,
+                "ot30": 2,
+                "allowanceTax": 200000,
+                "advance": 0
+            }
+        except json.JSONDecodeError as e:
+            print(f"Warning: Error parsing {json_path}: {e}, using default values")
+            sample_info = {
+                "salary": 10000000,
+                "bonus": 500000,
+                "dependants": 1,
+                "personalRelief": 11000000,
+                "dependentRelief": 4400000,
+                "ot15": 10,
+                "ot20": 5,
+                "ot30": 2,
+                "allowanceTax": 200000,
+                "advance": 0
+            }
+        
+        # Create sample employee with loaded data
         sample_data = [
             {
                 "employeeNo": "VIVN-0001",
                 "name": "Nguyễn Văn A",
-                "salary": 10000000,
-                "bonus": 500000,
-                "allowanceTax": 200000,
-                "ot15": 10,
-                "ot20": 5,
-                "ot30": 2,
-                "dependants": 2,
-                "advance": 0,
+                "salary": sample_info.get("salary", 10000000),
+                "bonus": sample_info.get("bonus", 500000),
+                "allowanceTax": sample_info.get("allowanceTax", 200000),
+                "ot15": sample_info.get("ot15", 10),
+                "ot20": sample_info.get("ot20", 5),
+                "ot30": sample_info.get("ot30", 2),
+                "dependants": sample_info.get("dependants", 1),
+                "advance": sample_info.get("advance", 0),
             }
         ]
         

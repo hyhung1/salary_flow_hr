@@ -150,7 +150,19 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
             </h3>
             
             {/* First row */}
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-10">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-10">
+              <div className="space-y-1">
+                <Label htmlFor="insuranceEmployee" className="block min-h-[24px] text-sm">Insurance (10.5%)</Label>
+                <Input
+                  id="insuranceEmployee"
+                  type="text"
+                  value={formatNumber(Math.round((form.watch("salary") || 0) * 0.105))}
+                  readOnly
+                  data-testid="input-insurance-employee"
+                  className="w-full"
+                />
+              </div>
+              
               <div className="space-y-1">
                 <Label htmlFor="salary" className="block min-h-[24px]">Base Salary</Label>
                 <Input
@@ -198,40 +210,10 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                   <p className="text-sm text-red-500">{form.formState.errors.bonus.message}</p>
                 )}
               </div>
-              
-              <div className="space-y-1">
-                <Label htmlFor="allowanceTax" className="block min-h-[24px]">Allowance tính thuế</Label>
-                <Input
-                  id="allowanceTax"
-                  type="text"
-                  data-testid="input-allowance"
-                  value={form.watch("allowanceTax") || form.watch("allowanceTax") === 0 ? formatNumber(form.watch("allowanceTax")) : ""}
-                  onChange={(e) => {
-                    const value = parseFormattedNumber(e.target.value);
-                    form.setValue("allowanceTax", value, { shouldValidate: true });
-                  }}
-                  className="w-full"
-                />
-                {form.formState.errors.allowanceTax && (
-                  <p className="text-sm text-red-500">{form.formState.errors.allowanceTax.message}</p>
-                )}
-              </div>
-              
-              <div className="space-y-1">
-                <Label htmlFor="doanPhi" className="block min-h-[24px]">Đoàn phí</Label>
-                <Input
-                  id="doanPhi"
-                  type="text"
-                  value={formatNumber(Math.min(Math.round((form.watch("salary") || 0) * 0.005), 234000))}
-                  readOnly
-                  data-testid="input-doan-phi"
-                  className="w-full"
-                />
-              </div>
             </div>
             
             {/* Second row */}
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-10">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-10">
               <div className="space-y-0">
                 <Label htmlFor="personalRelief" className="block min-h-[30px]">Personal relief</Label>
                 <Input
@@ -266,18 +248,6 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                   value={formatNumber(4400000 * (form.watch("dependants") || 0))}
                   readOnly
                   data-testid="input-dependent-relief"
-                  className="w-full"
-                />
-              </div>
-              
-              <div className="space-y-0">
-                <Label htmlFor="insuranceEmployee" className="block min-h-[30px] text-sm">Insurance (10.5%)</Label>
-                <Input
-                  id="insuranceEmployee"
-                  type="text"
-                  value={formatNumber(Math.round((form.watch("salary") || 0) * 0.105))}
-                  readOnly
-                  data-testid="input-insurance-employee"
                   className="w-full"
                 />
               </div>
@@ -630,22 +600,42 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
               Additional Deductions
             </h3>
             
-            <div className="space-y-2">
-              <Label htmlFor="advance">Advance Payment (VND)</Label>
-              <Input
-                id="advance"
-                type="text"
-                data-testid="input-advance"
-                value={form.watch("advance") || form.watch("advance") === 0 ? formatNumber(form.watch("advance")) : ""}
-                onChange={(e) => {
-                  const value = parseFormattedNumber(e.target.value);
-                  form.setValue("advance", value, { shouldValidate: true });
-                }}
-                className="w-full"
-              />
-              {form.formState.errors.advance && (
-                <p className="text-sm text-red-500">{form.formState.errors.advance.message}</p>
-              )}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+              <div className="space-y-2">
+                <Label htmlFor="allowanceTax">Allowance tính thuế (VND)</Label>
+                <Input
+                  id="allowanceTax"
+                  type="text"
+                  data-testid="input-allowance-tax"
+                  value={form.watch("allowanceTax") || form.watch("allowanceTax") === 0 ? formatNumber(form.watch("allowanceTax")) : ""}
+                  onChange={(e) => {
+                    const value = parseFormattedNumber(e.target.value);
+                    form.setValue("allowanceTax", value, { shouldValidate: true });
+                  }}
+                  className="w-full"
+                />
+                {form.formState.errors.allowanceTax && (
+                  <p className="text-sm text-red-500">{form.formState.errors.allowanceTax.message}</p>
+                )}
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="advance">Advance Payment (VND)</Label>
+                <Input
+                  id="advance"
+                  type="text"
+                  data-testid="input-advance"
+                  value={form.watch("advance") || form.watch("advance") === 0 ? formatNumber(form.watch("advance")) : ""}
+                  onChange={(e) => {
+                    const value = parseFormattedNumber(e.target.value);
+                    form.setValue("advance", value, { shouldValidate: true });
+                  }}
+                  className="w-full"
+                />
+                {form.formState.errors.advance && (
+                  <p className="text-sm text-red-500">{form.formState.errors.advance.message}</p>
+                )}
+              </div>
             </div>
           </div>
 

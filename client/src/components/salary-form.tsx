@@ -19,6 +19,7 @@ export interface SalaryFormRef {
 export function SalaryForm({ onCalculationChange }: SalaryFormProps) {
   const [focusedField, setFocusedField] = useState<string | null>(null);
   const [rawInputValues, setRawInputValues] = useState<Record<string, string>>({});
+  const [, forceUpdate] = useState({});
 
   const emptyValues = useMemo(() => ({
     employeeNo: "",
@@ -51,6 +52,11 @@ export function SalaryForm({ onCalculationChange }: SalaryFormProps) {
 
   // Watch all form values and calculate results in real-time
   const watchedValues = form.watch();
+  
+  // Force re-render when salary or other key values change
+  useEffect(() => {
+    forceUpdate({});
+  }, [watchedValues.salary, watchedValues.bonus, watchedValues.allowanceTax, watchedValues.personalRelief, watchedValues.dependentRelief, watchedValues.dependants]);
   
   useEffect(() => {
     if (!onCalculationChange) return;

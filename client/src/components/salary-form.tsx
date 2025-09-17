@@ -544,39 +544,8 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
               After Tax
             </h3>
             
-            {/* First row: Allowance tính thuế, Assessable income, Personal Income tax, Trừ Adv */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-10">
-              <div className="space-y-1">
-                <Label htmlFor="allowanceTaxAfter">Allowance tính thuế</Label>
-                <Input
-                  id="allowanceTaxAfter"
-                  type="text"
-                  value={
-                    focusedField === "allowanceTaxAfter"
-                      ? rawInputValues.allowanceTaxAfter || form.watch("allowanceTax")?.toString() || ""
-                      : formatNumber(form.watch("allowanceTax") || 0)
-                  }
-                  onChange={(e) => {
-                    const inputValue = e.target.value;
-                    setRawInputValues(prev => ({ ...prev, allowanceTaxAfter: inputValue }));
-                    const value = parseFormattedNumber(inputValue);
-                    form.setValue("allowanceTax", value, { shouldValidate: true });
-                  }}
-                  onFocus={() => {
-                    setFocusedField("allowanceTaxAfter");
-                    if (!rawInputValues.allowanceTaxAfter && form.watch("allowanceTax")) {
-                      setRawInputValues(prev => ({ ...prev, allowanceTaxAfter: form.watch("allowanceTax").toString() }));
-                    }
-                  }}
-                  onBlur={() => {
-                    setFocusedField(null);
-                    setRawInputValues(prev => ({ ...prev, allowanceTaxAfter: "" }));
-                  }}
-                  data-testid="input-allowance-tax-after"
-                  className="w-full"
-                />
-              </div>
-              
+            {/* Row: Assessable income, Personal Income tax, Trừ Adv, Đoàn phí, Total Net Income */}
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-10">
               <div className="space-y-1">
                 <Label htmlFor="assessableIncome">Assessable income</Label>
                 <Input
@@ -682,10 +651,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                   className="w-full"
                 />
               </div>
-            </div>
-            
-            {/* Second row: Đoàn phí, Total Net Income */}
-            <div className="grid grid-cols-2 md:grid-cols-2 gap-10">
+              
               <div className="space-y-1">
                 <Label htmlFor="doanPhi">Đoàn phí</Label>
                 <Input

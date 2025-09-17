@@ -12,7 +12,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Trash2, Users, UserPlus, Check, AlertTriangle, RotateCcw } from "lucide-react";
+import { Trash2, Users, UserPlus, Check, AlertTriangle, RotateCcw, Upload, Download } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
 import { queryClient, apiRequest } from "@/lib/queryClient";
@@ -216,6 +216,24 @@ export function EmployeeTable({ onAddEmployee, currentCalculation }: EmployeeTab
     }
   };
 
+  // Excel upload function
+  const handleUploadExcel = () => {
+    // TODO: Implement Excel upload functionality
+    toast({
+      title: "Upload Excel",
+      description: "Excel upload functionality will be implemented soon",
+    });
+  };
+
+  // Excel export function
+  const handleExportExcel = () => {
+    // TODO: Implement Excel export functionality
+    toast({
+      title: "Export Excel",
+      description: "Excel export functionality will be implemented soon",
+    });
+  };
+
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat("vi-VN", {
       style: "currency",
@@ -236,44 +254,64 @@ export function EmployeeTable({ onAddEmployee, currentCalculation }: EmployeeTab
             <Users className="h-5 w-5" />
             <CardTitle>Employee List</CardTitle>
           </div>
-          {currentCalculation && (
-            isLoading ? (
-              <Badge variant="secondary" data-testid="status-loading">
-                <UserPlus className="mr-1 h-3 w-3" />
-                Loading...
-              </Badge>
-            ) : existingEmployee ? (
-              <div className="flex items-center space-x-2">
-                {autoUpdateStatus === 'saved' && (
-                  <Badge variant="default" data-testid="status-saved">
-                    <Check className="mr-1 h-3 w-3" />
-                    Auto-saved
-                  </Badge>
-                )}
-                {autoUpdateStatus === 'error' && (
-                  <Button
-                    size="sm"
-                    variant="destructive"
-                    onClick={retryUpdate}
-                    data-testid="button-retry"
-                  >
-                    <AlertTriangle className="mr-1 h-3 w-3" />
-                    Retry
-                  </Button>
-                )}
-              </div>
-            ) : (
-              <Button
-                size="sm"
-                onClick={() => addCurrentAsEmployee.mutate()}
-                disabled={addCurrentAsEmployee.isPending}
-                data-testid="button-add-employee"
-              >
-                <UserPlus className="mr-2 h-4 w-4" />
-                Add Current
-              </Button>
-            )
-          )}
+          <div className="flex items-center space-x-2">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={handleUploadExcel}
+              data-testid="button-upload-excel"
+            >
+              <Upload className="mr-2 h-4 w-4" />
+              Upload Excel
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={handleExportExcel}
+              data-testid="button-export-excel"
+            >
+              <Download className="mr-2 h-4 w-4" />
+              Export Excel
+            </Button>
+            {currentCalculation && (
+              isLoading ? (
+                <Badge variant="secondary" data-testid="status-loading">
+                  <UserPlus className="mr-1 h-3 w-3" />
+                  Loading...
+                </Badge>
+              ) : existingEmployee ? (
+                <div className="flex items-center space-x-2">
+                  {autoUpdateStatus === 'saved' && (
+                    <Badge variant="default" data-testid="status-saved">
+                      <Check className="mr-1 h-3 w-3" />
+                      Auto-saved
+                    </Badge>
+                  )}
+                  {autoUpdateStatus === 'error' && (
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      onClick={retryUpdate}
+                      data-testid="button-retry"
+                    >
+                      <AlertTriangle className="mr-1 h-3 w-3" />
+                      Retry
+                    </Button>
+                  )}
+                </div>
+              ) : (
+                <Button
+                  size="sm"
+                  onClick={() => addCurrentAsEmployee.mutate()}
+                  disabled={addCurrentAsEmployee.isPending}
+                  data-testid="button-add-employee"
+                >
+                  <UserPlus className="mr-2 h-4 w-4" />
+                  Add Current
+                </Button>
+              )
+            )}
+          </div>
         </div>
       </CardHeader>
       <CardContent className="flex-1 overflow-hidden">

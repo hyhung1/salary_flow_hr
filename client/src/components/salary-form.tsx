@@ -215,10 +215,15 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
             
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="space-y-2">
-                <Label>He so</Label>
-                <div className="flex items-center justify-center h-10 px-3 py-2 rounded-md border bg-muted text-foreground font-medium" data-testid="display-he-so">
-                  {((form.watch("ot15") || 0) * 0.5 + (form.watch("ot20") || 0) * 1 + (form.watch("ot30") || 0) * 2).toFixed(1)}
-                </div>
+                <Label htmlFor="heso">He so</Label>
+                <Input
+                  id="heso"
+                  type="text"
+                  value={((form.watch("ot15") || 0) * 0.5 + (form.watch("ot20") || 0) * 1 + (form.watch("ot30") || 0) * 2).toFixed(1)}
+                  readOnly
+                  data-testid="input-he-so"
+                  className="w-full"
+                />
               </div>
               
               <div className="space-y-2">

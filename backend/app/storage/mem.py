@@ -194,6 +194,12 @@ class MemStorage:
             return True
         return False
     
+    def clearAllEmployees(self) -> int:
+        """Clear all employees from storage. Returns count of deleted employees."""
+        count = len(self.employees)
+        self.employees.clear()
+        return count
+    
     # Calculation management methods
     def addCalculation(self, result: SalaryResult) -> None:
         """Add a new salary calculation result"""

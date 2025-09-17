@@ -344,6 +344,9 @@ async def upload_excel_file(file: UploadFile = File(...)):
                 detail={"message": "No valid employee data found in the Excel file"}
             )
         
+        # Clear all existing employees before importing new ones
+        deleted_count = storage.clearAllEmployees()
+        
         # Process each employee
         created_employees = []
         errors = []
@@ -374,9 +377,10 @@ async def upload_excel_file(file: UploadFile = File(...)):
         # Return result summary
         return {
             "success": True,
-            "message": f"Successfully imported {len(created_employees)} employees",
+            "message": f"Cleared {deleted_count} existing employees. Successfully imported {len(created_employees)} new employees",
             "imported": len(created_employees),
             "failed": len(errors),
+            "deleted": deleted_count,
             "employees": created_employees,
             "errors": errors
         }

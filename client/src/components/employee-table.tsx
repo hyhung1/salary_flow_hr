@@ -466,7 +466,10 @@ export function EmployeeTable({ onAddEmployee, currentCalculation, onSelectEmplo
               <div>
                 {uploadResult && (
                   <div className="space-y-2 mt-4">
-                    <div className="text-sm">Successfully imported {uploadResult.imported} employees</div>
+                    {uploadResult.deleted > 0 && (
+                      <div className="text-sm text-muted-foreground">Cleared {uploadResult.deleted} existing employees</div>
+                    )}
+                    <div className="text-sm">Successfully imported {uploadResult.imported} new employees</div>
                     {uploadResult.failed > 0 && (
                       <div className="text-sm text-destructive">Failed to import {uploadResult.failed} rows</div>
                     )}

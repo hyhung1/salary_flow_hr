@@ -244,12 +244,6 @@ export function EmployeeTable({ onAddEmployee, currentCalculation }: EmployeeTab
               </Badge>
             ) : existingEmployee ? (
               <div className="flex items-center space-x-2">
-                {autoUpdateStatus === 'saving' && (
-                  <Badge variant="secondary" data-testid="status-saving">
-                    <RotateCcw className="mr-1 h-3 w-3 animate-spin" />
-                    Saving...
-                  </Badge>
-                )}
                 {autoUpdateStatus === 'saved' && (
                   <Badge variant="default" data-testid="status-saved">
                     <Check className="mr-1 h-3 w-3" />

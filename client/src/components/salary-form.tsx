@@ -594,51 +594,6 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
             </div>
           </div>
 
-          {/* Additional Deductions */}
-          <div className="space-y-4">
-            <h3 className="font-medium text-card-foreground border-l-4 border-primary pl-3">
-              Additional Deductions
-            </h3>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-              <div className="space-y-2">
-                <Label htmlFor="allowanceTax">Allowance tính thuế (VND)</Label>
-                <Input
-                  id="allowanceTax"
-                  type="text"
-                  data-testid="input-allowance-tax"
-                  value={form.watch("allowanceTax") || form.watch("allowanceTax") === 0 ? formatNumber(form.watch("allowanceTax")) : ""}
-                  onChange={(e) => {
-                    const value = parseFormattedNumber(e.target.value);
-                    form.setValue("allowanceTax", value, { shouldValidate: true });
-                  }}
-                  className="w-full"
-                />
-                {form.formState.errors.allowanceTax && (
-                  <p className="text-sm text-red-500">{form.formState.errors.allowanceTax.message}</p>
-                )}
-              </div>
-              
-              <div className="space-y-2">
-                <Label htmlFor="advance">Advance Payment (VND)</Label>
-                <Input
-                  id="advance"
-                  type="text"
-                  data-testid="input-advance"
-                  value={form.watch("advance") || form.watch("advance") === 0 ? formatNumber(form.watch("advance")) : ""}
-                  onChange={(e) => {
-                    const value = parseFormattedNumber(e.target.value);
-                    form.setValue("advance", value, { shouldValidate: true });
-                  }}
-                  className="w-full"
-                />
-                {form.formState.errors.advance && (
-                  <p className="text-sm text-red-500">{form.formState.errors.advance.message}</p>
-                )}
-              </div>
-            </div>
-          </div>
-
           {/* Action Buttons */}
           <div className="flex space-x-4 pt-4">
             <Button

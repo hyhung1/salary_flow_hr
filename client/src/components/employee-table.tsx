@@ -419,6 +419,7 @@ export function EmployeeTable({ onAddEmployee, currentCalculation, onSelectEmplo
                       data-testid={`row-employee-${employee.id}`}
                       className="cursor-pointer hover:bg-muted/50"
                       onClick={() => onSelectEmployee?.(employee)}
+                    >
                       <TableCell className="font-medium">
                         {employee.employeeNo}
                       </TableCell>

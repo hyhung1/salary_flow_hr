@@ -58,7 +58,7 @@ export default function SalaryCalculator() {
 
       {/* Main Content */}
       <main className="max-w-[140rem] mx-auto px-4 sm:px-6 lg:px-12 py-10">
-        <div className="grid grid-cols-1 2xl:grid-cols-[49%_51%] gap-16">
+        <div className="grid grid-cols-1 2xl:grid-cols-[55%_45%] gap-16">
           {/* Input Form Section */}
           <SalaryForm 
             resetTrigger={resetTrigger}

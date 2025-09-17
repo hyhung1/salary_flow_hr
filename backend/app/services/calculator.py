@@ -88,7 +88,10 @@ def calculate_salary(input_data: SalaryInput) -> SalaryResult:
         total_salary - personal_income_tax - employee_insurance - union_fee + overtime_pay_non_pit - advance
     )
     
-    total_ot_hours = ot15 + ot20 + ot30
+    # Correct formula: ot15 + ot20 + ot30 + ot15*0.5 + ot20 + ot30*2
+    # Which equals: ot15*1.5 + ot20*2 + ot30*3
+    # Or using heso_coeff: ot15 + ot20 + ot30 + heso_coeff
+    total_ot_hours = ot15 + ot20 + ot30 + heso_coeff
     
     return SalaryResult(
         employeeNo=employee_no,

@@ -1,0 +1,12 @@
+{
+  "salary": 10000000,
+  "bonus": 500000,
+  "dependants": 1,
+  "personalRelief": 11000000,
+  "dependentRelief": 4400000,
+  "ot15": 10,
+  "ot20": 5,
+  "ot30": 2,
+  "allowanceTax": 200000,
+  "advance": 0
+}

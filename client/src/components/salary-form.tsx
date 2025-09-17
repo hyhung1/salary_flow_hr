@@ -355,7 +355,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="pitPersonalRelief">Personal relief</Label>
+                <Label htmlFor="pitPersonalRelief" className="block min-h-[40px]">Personal relief</Label>
                 <Input
                   id="pitPersonalRelief"
                   type="text"
@@ -367,7 +367,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
               </div>
               
               <div className="space-y-2">
-                <Label htmlFor="pitDependentRelief">Dependent relief</Label>
+                <Label htmlFor="pitDependentRelief" className="block min-h-[40px]">Dependent relief</Label>
                 <Input
                   id="pitDependentRelief"
                   type="text"
@@ -379,7 +379,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
               </div>
               
               <div className="space-y-2">
-                <Label htmlFor="pitNonTaxableIncome">thu nhập ko tính thuế (PIT)</Label>
+                <Label htmlFor="pitNonTaxableIncome" className="block min-h-[40px]">thu nhập ko tính thuế (PIT)</Label>
                 <Input
                   id="pitNonTaxableIncome"
                   type="text"

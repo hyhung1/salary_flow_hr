@@ -13,6 +13,11 @@ export function formatNumber(value: number | string): string {
   return new Intl.NumberFormat('vi-VN').format(num);
 }
 
+export function formatNumberWithVND(value: number | string): string {
+  const num = typeof value === 'string' ? parseFloat(value) || 0 : value;
+  return new Intl.NumberFormat('vi-VN').format(num) + ' (VND)';
+}
+
 export function parseFormattedNumber(value: string): number {
   // Remove all formatting except numbers and minus sign
   const cleaned = value.replace(/[^\d-]/g, '');

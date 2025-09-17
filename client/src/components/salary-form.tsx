@@ -10,7 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Calculator, Eraser, Edit } from "lucide-react";
 import { salaryInputSchema, type SalaryInput, type SalaryResult } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
-import { formatNumber, parseFormattedNumber } from "@/lib/salary-calculator";
+import { formatNumber, formatNumberWithVND, parseFormattedNumber } from "@/lib/salary-calculator";
 
 interface SalaryFormProps {
   onCalculationComplete: (result: SalaryResult) => void;
@@ -212,7 +212,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                   value={
                     focusedField === "salary"
                       ? rawInputValues.salary || form.watch("salary")?.toString() || ""
-                      : (form.watch("salary") || form.watch("salary") === 0 ? formatNumber(form.watch("salary")) : "")
+                      : (form.watch("salary") || form.watch("salary") === 0 ? formatNumberWithVND(form.watch("salary")) : "")
                   }
                   onChange={(e) => {
                     const inputValue = e.target.value;
@@ -247,7 +247,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                   id="augSalary"
                   type="text"
                   data-testid="input-aug-salary"
-                  value={form.watch("augSalary") !== undefined ? formatNumber(form.watch("augSalary") || 0) : formatNumber(Math.round((form.watch("salary") || 0) / 21 * 20))}
+                  value={form.watch("augSalary") !== undefined ? formatNumberWithVND(form.watch("augSalary") || 0) : formatNumberWithVND(Math.round((form.watch("salary") || 0) / 21 * 20))}
                   onChange={(e) => handleFormattedNumberChange(e, "augSalary")}
                   onFocus={(e) => {
                     const value = form.watch("augSalary") !== undefined ? form.watch("augSalary") : Math.round((form.watch("salary") || 0) / 21 * 20);
@@ -268,7 +268,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                   value={
                     focusedField === "bonus" 
                       ? rawInputValues.bonus || form.watch("bonus")?.toString() || ""
-                      : (form.watch("bonus") || form.watch("bonus") === 0 ? formatNumber(form.watch("bonus")) : "")
+                      : (form.watch("bonus") || form.watch("bonus") === 0 ? formatNumberWithVND(form.watch("bonus")) : "")
                   }
                   onChange={(e) => {
                     const inputValue = e.target.value;
@@ -303,7 +303,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                   id="insuranceEmployee"
                   type="text"
                   data-testid="input-insurance-employee"
-                  value={formatNumber(Math.round((form.watch("salary") || 0) * 0.105))}
+                  value={formatNumberWithVND(Math.round((form.watch("salary") || 0) * 0.105))}
                   readOnly
                   className="w-full"
                 />
@@ -318,7 +318,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                   id="personalRelief"
                   type="text"
                   data-testid="input-personal-relief"
-                  value={formatNumber(form.watch("personalRelief") || 11000000)}
+                  value={formatNumberWithVND(form.watch("personalRelief") || 11000000)}
                   onChange={(e) => handleFormattedNumberChange(e, "personalRelief")}
                   className="w-full"
                 />
@@ -344,7 +344,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                   id="dependentRelief"
                   type="text"
                   data-testid="input-dependent-relief"
-                  value={form.watch("dependentRelief") !== undefined ? formatNumber(form.watch("dependentRelief") || 0) : formatNumber(4400000 * (form.watch("dependants") || 0))}
+                  value={form.watch("dependentRelief") !== undefined ? formatNumberWithVND(form.watch("dependentRelief") || 0) : formatNumberWithVND(4400000 * (form.watch("dependants") || 0))}
                   onChange={(e) => handleFormattedNumberChange(e, "dependentRelief")}
                   onFocus={(e) => {
                     const value = form.watch("dependentRelief") !== undefined ? form.watch("dependentRelief") : 4400000 * (form.watch("dependants") || 0);
@@ -366,7 +366,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                     const personalRelief = form.watch("personalRelief") || 11000000;
                     const dependentRelief = form.watch("dependentRelief") !== undefined ? form.watch("dependentRelief") || 0 : 4400000 * (form.watch("dependants") || 0);
                     const insuranceEmployee = Math.round((form.watch("salary") || 0) * 0.105);
-                    return formatNumber(personalRelief + dependentRelief + insuranceEmployee);
+                    return formatNumberWithVND(personalRelief + dependentRelief + insuranceEmployee);
                   })()}
                   readOnly
                   className="w-full"
@@ -440,7 +440,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                   value={
                     focusedField === "allowanceTax"
                       ? rawInputValues.allowanceTax || form.watch("allowanceTax")?.toString() || ""
-                      : formatNumber(form.watch("allowanceTax") || 0)
+                      : formatNumberWithVND(form.watch("allowanceTax") || 0)
                   }
                   onChange={(e) => {
                     const inputValue = e.target.value;
@@ -488,7 +488,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                     const ot15 = form.watch("ot15") || 0;
                     const ot20 = form.watch("ot20") || 0;
                     const ot30 = form.watch("ot30") || 0;
-                    return formatNumber(Math.round((augSalary / 22 / 8) * (ot15 * 0.5 + ot20 + ot30 * 2)));
+                    return formatNumberWithVND(Math.round((augSalary / 22 / 8) * (ot15 * 0.5 + ot20 + ot30 * 2)));
                   })()}
                   readOnly
                   className="w-full"
@@ -506,7 +506,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                     const ot15 = form.watch("ot15") || 0;
                     const ot20 = form.watch("ot20") || 0;
                     const ot30 = form.watch("ot30") || 0;
-                    return formatNumber(Math.floor((augSalary / 22 / 8) * (ot15 + ot20 + ot30)));
+                    return formatNumberWithVND(Math.floor((augSalary / 22 / 8) * (ot15 + ot20 + ot30)));
                   })()}
                   readOnly
                   className="w-full"
@@ -527,7 +527,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                     const ot20 = form.watch("ot20") || 0;
                     const ot30 = form.watch("ot30") || 0;
                     const otPayPit = Math.floor((augSalary / 22 / 8) * (ot15 + ot20 + ot30));
-                    return formatNumber(augSalary + bonus + allowTax + otPayPit);
+                    return formatNumberWithVND(augSalary + bonus + allowTax + otPayPit);
                   })()}
                   readOnly
                   className="w-full"
@@ -565,7 +565,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                     const dependentRelief = form.watch("dependentRelief") !== undefined ? form.watch("dependentRelief") || 0 : 4400000 * (form.watch("dependants") || 0);
                     const insuranceEmployee = Math.round((form.watch("salary") || 0) * 0.105);
                     
-                    return formatNumber(Math.max(0, totalSalary - (insuranceEmployee + personalRelief + dependentRelief)));
+                    return formatNumberWithVND(Math.max(0, totalSalary - (insuranceEmployee + personalRelief + dependentRelief)));
                   })()}
                   readOnly
                   data-testid="input-assessable-income"
@@ -613,7 +613,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                       }
                     }
                     
-                    return formatNumber(Math.round(Math.max(pit, 0)));
+                    return formatNumberWithVND(Math.round(Math.max(pit, 0)));
                   })()}
                   readOnly
                   data-testid="input-personal-income-tax"
@@ -629,7 +629,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                   value={
                     focusedField === "advance"
                       ? rawInputValues.advance || form.watch("advance")?.toString() || ""
-                      : formatNumber(form.watch("advance") || 0)
+                      : formatNumberWithVND(form.watch("advance") || 0)
                   }
                   onChange={(e) => {
                     const inputValue = e.target.value;
@@ -659,7 +659,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                   type="text"
                   value={(() => {
                     const salary = form.watch("salary") || 0;
-                    return formatNumber(Math.min(salary * 0.005, 234000));
+                    return formatNumberWithVND(Math.min(salary * 0.005, 234000));
                   })()}
                   readOnly
                   data-testid="input-doan-phi"
@@ -711,7 +711,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                     }
                     const personalIncomeTax = Math.round(Math.max(pit, 0));
                     
-                    return formatNumber(Math.round(totalSalary - personalIncomeTax - insuranceEmployee - unionFee + otNonePayPit - advance));
+                    return formatNumberWithVND(Math.round(totalSalary - personalIncomeTax - insuranceEmployee - unionFee + otNonePayPit - advance));
                   })()}
                   readOnly
                   data-testid="input-total-net-income"

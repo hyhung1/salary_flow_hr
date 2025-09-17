@@ -57,8 +57,8 @@ export default function SalaryCalculator() {
       </header>
 
       {/* Main Content */}
-      <main className="max-w-[125rem] mx-auto px-4 sm:px-6 lg:px-12 py-10">
-        <div className="grid grid-cols-1 2xl:grid-cols-2 gap-16">
+      <main className="max-w-[140rem] mx-auto px-4 sm:px-6 lg:px-12 py-10">
+        <div className="grid grid-cols-1 2xl:grid-cols-[45%_55%] gap-16">
           {/* Input Form Section */}
           <SalaryForm 
             resetTrigger={resetTrigger}
@@ -66,7 +66,9 @@ export default function SalaryCalculator() {
           />
 
           {/* Employee Table Section */}
-          <EmployeeTable currentCalculation={currentResult} />
+          <div className="min-w-0">
+            <EmployeeTable currentCalculation={currentResult} />
+          </div>
         </div>
       </main>
     </div>

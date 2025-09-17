@@ -20,8 +20,12 @@ def parse_excel_file(file_content: bytes) -> List[Dict[str, Any]]:
     # Read Excel file from bytes
     df = pd.read_excel(io.BytesIO(file_content))
     
-    # Normalize column headers: strip whitespace
-    df.columns = df.columns.str.strip()
+    # Normalize column headers: merge consecutive spaces and strip (following abc.py pattern)
+    df.columns = (
+        df.columns.astype(str)
+                  .str.replace(r"\s+", " ", regex=True)
+                  .str.strip()
+    )
     
     # List to store parsed employees
     employees = []
@@ -40,7 +44,7 @@ def parse_excel_file(file_content: bytes) -> List[Dict[str, Any]]:
                     return value
             return default
         
-        # Extract employee data from Excel row
+        # Extract only the required fields from Excel row (following abc.py pattern)
         # Map Excel columns to our employee model, handling variations in column names
         employee_data = {
             "employeeNo": str(safe_get(row, "No.", "No", "Employee No", "Employee No.", default=f"EMP-{row_num:03d}")),
@@ -52,7 +56,10 @@ def parse_excel_file(file_content: bytes) -> List[Dict[str, Any]]:
             "ot20": float(safe_get(row, "OT( 2.0%)", "OT(2.0%)", "OT 2.0", "OT20", default=0) or 0),
             "ot30": float(safe_get(row, "OT( 3.0%)", "OT( 3.0%) ", "OT(3.0%)", "OT 3.0", "OT30", default=0) or 0),
             "dependants": float(safe_get(row, "Dependants", "Dependents", "Number of Dependants", default=0) or 0),
-            "advance": float(safe_get(row, "Trừ Adv", "Advance", "Adv", "Advances", default=0) or 0)
+            "advance": float(safe_get(row, "Trừ Adv", "Advance", "Adv", "Advances", default=0) or 0),
+            # Additional fields from Excel that should be extracted (as per abc.py)
+            "personalRelief": float(safe_get(row, "Personal relief", "Personal \nrelief", default=11000000) or 0),
+            "dependentRelief": float(safe_get(row, "Dependent relief", "Dependent \nrelief", default=0) or 0)
         }
         
         # Add to list if we have at least a name

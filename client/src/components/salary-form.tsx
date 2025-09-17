@@ -5,18 +5,19 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Edit } from "lucide-react";
-import { salaryInputSchema, type SalaryInput } from "@shared/schema";
+import { salaryInputSchema, type SalaryInput, type SelectEmployee } from "@shared/schema";
 import { formatNumber, formatNumberWithVND, parseFormattedNumber } from "@/lib/salary-calculator";
 
 interface SalaryFormProps {
   onCalculationChange?: (result: any) => void;
+  selectedEmployee?: SelectEmployee | null;
 }
 
 export interface SalaryFormRef {
   reset: () => void;
 }
 
-export function SalaryForm({ onCalculationChange }: SalaryFormProps) {
+export function SalaryForm({ onCalculationChange, selectedEmployee }: SalaryFormProps) {
   const [focusedField, setFocusedField] = useState<string | null>(null);
   const [rawInputValues, setRawInputValues] = useState<Record<string, string>>({});
   const [, forceUpdate] = useState({});
@@ -57,6 +58,26 @@ export function SalaryForm({ onCalculationChange }: SalaryFormProps) {
   useEffect(() => {
     forceUpdate({});
   }, [watchedValues.salary, watchedValues.bonus, watchedValues.allowanceTax, watchedValues.personalRelief, watchedValues.dependentRelief, watchedValues.dependants]);
+  
+  // Populate form when an employee is selected
+  useEffect(() => {
+    if (selectedEmployee) {
+      form.setValue("employeeNo", selectedEmployee.employeeNo || "");
+      form.setValue("name", selectedEmployee.name || "");
+      form.setValue("salary", selectedEmployee.salary || 0);
+      form.setValue("bonus", selectedEmployee.bonus || 0);
+      form.setValue("allowanceTax", selectedEmployee.allowanceTax || 0);
+      form.setValue("ot15", selectedEmployee.ot15 || 0);
+      form.setValue("ot20", selectedEmployee.ot20 || 0);
+      form.setValue("ot30", selectedEmployee.ot30 || 0);
+      form.setValue("dependants", selectedEmployee.dependants || 0);
+      form.setValue("advance", selectedEmployee.advance || 0);
+      
+      // Clear focused fields and raw inputs to ensure proper display
+      setFocusedField(null);
+      setRawInputValues({});
+    }
+  }, [selectedEmployee, form]);
   
   useEffect(() => {
     if (!onCalculationChange) return;

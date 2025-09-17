@@ -2,17 +2,22 @@ import { useState, useRef } from "react";
 import { SalaryForm } from "@/components/salary-form";
 import { SalaryResults } from "@/components/salary-results";
 import { EmployeeTable } from "@/components/employee-table";
-import { SalaryResult } from "@shared/schema";
+import { SalaryResult, SelectEmployee } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Calculator, Download } from "lucide-react";
 
 export default function SalaryCalculator() {
   const [currentResult, setCurrentResult] = useState<SalaryResult | null>(null);
+  const [selectedEmployeeData, setSelectedEmployeeData] = useState<SelectEmployee | null>(null);
 
   const handleCalculationComplete = (result: SalaryResult) => {
     setCurrentResult(result);
   };
 
+  const handleEmployeeSelect = (employee: SelectEmployee) => {
+    // Set the selected employee data which will be passed to the form
+    setSelectedEmployeeData(employee);
+  };
 
   const handleClearResults = () => {
     setCurrentResult(null); // Only clear results, don't trigger form reset
@@ -47,11 +52,15 @@ export default function SalaryCalculator() {
           {/* Input Form Section */}
           <SalaryForm 
             onCalculationChange={handleCalculationComplete}
+            selectedEmployee={selectedEmployeeData}
           />
 
           {/* Employee Table Section */}
           <div className="min-w-0">
-            <EmployeeTable currentCalculation={currentResult} />
+            <EmployeeTable 
+              currentCalculation={currentResult} 
+              onSelectEmployee={handleEmployeeSelect}
+            />
           </div>
         </div>
       </main>

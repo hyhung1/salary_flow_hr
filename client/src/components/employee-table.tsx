@@ -17,14 +17,27 @@ import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Input } from "@/components/ui/input";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 interface EmployeeTableProps {
   onAddEmployee?: () => void;
   currentCalculation?: any;
+  onSelectEmployee?: (employee: SelectEmployee) => void;
 }
 
-export function EmployeeTable({ onAddEmployee, currentCalculation }: EmployeeTableProps) {
+export function EmployeeTable({ onAddEmployee, currentCalculation, onSelectEmployee }: EmployeeTableProps) {
   const { toast } = useToast();
+  const [uploading, setUploading] = useState(false);
+  const [uploadResult, setUploadResult] = useState<any>(null);
+  const [showUploadDialog, setShowUploadDialog] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   
   const { data: employees = [], isLoading } = useQuery<SelectEmployee[]>({
     queryKey: ["/api/employees"],
@@ -218,11 +231,62 @@ export function EmployeeTable({ onAddEmployee, currentCalculation }: EmployeeTab
 
   // Excel upload function
   const handleUploadExcel = () => {
-    // TODO: Implement Excel upload functionality
-    toast({
-      title: "Upload Excel",
-      description: "Excel upload functionality will be implemented soon",
-    });
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    if (!file.name.endsWith('.xlsx') && !file.name.endsWith('.xls')) {
+      toast({
+        title: "Invalid File",
+        description: "Please upload an Excel file (.xlsx or .xls)",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setUploading(true);
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      const response = await fetch('/api/employees/upload-excel', {
+        method: 'POST',
+        body: formData,
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.detail?.message || 'Upload failed');
+      }
+
+      setUploadResult(result);
+      setShowUploadDialog(true);
+      
+      // Refresh employee list
+      queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
+      
+      toast({
+        title: "Upload Successful",
+        description: `Imported ${result.imported} employees`,
+      });
+    } catch (error) {
+      toast({
+        title: "Upload Failed",
+        description: error instanceof Error ? error.message : "Failed to upload Excel file",
+        variant: "destructive",
+      });
+    } finally {
+      setUploading(false);
+      // Reset the file input
+      if (event.target) {
+        event.target.value = '';
+      }
+    }
   };
 
   // Excel export function
@@ -259,10 +323,11 @@ export function EmployeeTable({ onAddEmployee, currentCalculation }: EmployeeTab
               size="sm"
               variant="outline"
               onClick={handleUploadExcel}
+              disabled={uploading}
               data-testid="button-upload-excel"
             >
               <Upload className="mr-2 h-4 w-4" />
-              Upload Excel
+              {uploading ? 'Uploading...' : 'Upload Excel'}
             </Button>
             <Button
               size="sm"
@@ -349,7 +414,11 @@ export function EmployeeTable({ onAddEmployee, currentCalculation }: EmployeeTab
                     currentCalculation : employee;
                   
                   return (
-                    <TableRow key={employee.id} data-testid={`row-employee-${employee.id}`}>
+                    <TableRow 
+                      key={employee.id} 
+                      data-testid={`row-employee-${employee.id}`}
+                      className="cursor-pointer hover:bg-muted/50"
+                      onClick={() => onSelectEmployee?.(employee)}
                       <TableCell className="font-medium">
                         {employee.employeeNo}
                       </TableCell>
@@ -377,6 +446,54 @@ export function EmployeeTable({ onAddEmployee, currentCalculation }: EmployeeTab
           )}
         </ScrollArea>
       </CardContent>
+      
+      {/* Hidden file input for Excel upload */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".xlsx,.xls"
+        style={{ display: 'none' }}
+        onChange={handleFileChange}
+      />
+      
+      {/* Upload Result Dialog */}
+      <Dialog open={showUploadDialog} onOpenChange={setShowUploadDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Excel Upload Results</DialogTitle>
+            <DialogDescription>
+              {uploadResult && (
+                <div className="space-y-2 mt-4">
+                  <p className="text-sm">Successfully imported {uploadResult.imported} employees</p>
+                  {uploadResult.failed > 0 && (
+                    <p className="text-sm text-destructive">Failed to import {uploadResult.failed} rows</p>
+                  )}
+                  {uploadResult.errors?.length > 0 && (
+                    <div className="mt-2">
+                      <p className="text-sm font-medium">Errors:</p>
+                      <ul className="text-xs space-y-1 mt-1">
+                        {uploadResult.errors.slice(0, 5).map((error: any, idx: number) => (
+                          <li key={idx} className="text-destructive">
+                            Row {error.row}: {error.name} - {error.error}
+                          </li>
+                        ))}
+                      </ul>
+                      {uploadResult.errors.length > 5 && (
+                        <p className="text-xs text-muted-foreground mt-1">
+                          ...and {uploadResult.errors.length - 5} more errors
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-end mt-4">
+            <Button onClick={() => setShowUploadDialog(false)}>Close</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 }

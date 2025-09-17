@@ -372,6 +372,7 @@ export function SalaryForm({ onCalculationChange }: SalaryFormProps) {
                 <Input
                   id="dependants"
                   type="number"
+                  min="0"
                   data-testid="input-dependents"
                   {...form.register("dependants", { valueAsNumber: true })}
                   className="w-full"

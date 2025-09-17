@@ -174,9 +174,18 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                 <Input
                   id="augSalary"
                   type="text"
-                  value={formatNumber(Math.round((form.watch("salary") || 0) / 21 * 20))}
-                  readOnly
                   data-testid="input-aug-salary"
+                  value={form.watch("augSalary") !== undefined ? formatNumber(form.watch("augSalary")) : formatNumber(Math.round((form.watch("salary") || 0) / 21 * 20))}
+                  onChange={(e) => {
+                    const value = parseFormattedNumber(e.target.value);
+                    form.setValue("augSalary", value, { shouldValidate: true });
+                  }}
+                  onFocus={(e) => {
+                    const value = form.watch("augSalary") !== undefined ? form.watch("augSalary") : Math.round((form.watch("salary") || 0) / 21 * 20);
+                    if (value && !form.watch("augSalary")) {
+                      form.setValue("augSalary", value);
+                    }
+                  }}
                   className="w-full"
                 />
               </div>
@@ -204,9 +213,18 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                 <Input
                   id="insuranceEmployee"
                   type="text"
-                  value={formatNumber(Math.round((form.watch("salary") || 0) * 0.105))}
-                  readOnly
                   data-testid="input-insurance-employee"
+                  value={form.watch("insuranceEmployee") !== undefined ? formatNumber(form.watch("insuranceEmployee")) : formatNumber(Math.round((form.watch("salary") || 0) * 0.105))}
+                  onChange={(e) => {
+                    const value = parseFormattedNumber(e.target.value);
+                    form.setValue("insuranceEmployee", value, { shouldValidate: true });
+                  }}
+                  onFocus={(e) => {
+                    const value = form.watch("insuranceEmployee") !== undefined ? form.watch("insuranceEmployee") : Math.round((form.watch("salary") || 0) * 0.105);
+                    if (value && !form.watch("insuranceEmployee")) {
+                      form.setValue("insuranceEmployee", value);
+                    }
+                  }}
                   className="w-full"
                 />
               </div>
@@ -219,9 +237,12 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                 <Input
                   id="personalRelief"
                   type="text"
-                  value={formatNumber(11000000)}
-                  readOnly
                   data-testid="input-personal-relief"
+                  value={formatNumber(form.watch("personalRelief") || 11000000)}
+                  onChange={(e) => {
+                    const value = parseFormattedNumber(e.target.value);
+                    form.setValue("personalRelief", value, { shouldValidate: true });
+                  }}
                   className="w-full"
                 />
               </div>
@@ -245,9 +266,18 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                 <Input
                   id="dependentRelief"
                   type="text"
-                  value={formatNumber(4400000 * (form.watch("dependants") || 0))}
-                  readOnly
                   data-testid="input-dependent-relief"
+                  value={form.watch("dependentRelief") !== undefined ? formatNumber(form.watch("dependentRelief")) : formatNumber(4400000 * (form.watch("dependants") || 0))}
+                  onChange={(e) => {
+                    const value = parseFormattedNumber(e.target.value);
+                    form.setValue("dependentRelief", value, { shouldValidate: true });
+                  }}
+                  onFocus={(e) => {
+                    const value = form.watch("dependentRelief") !== undefined ? form.watch("dependentRelief") : 4400000 * (form.watch("dependants") || 0);
+                    if (value && !form.watch("dependentRelief")) {
+                      form.setValue("dependentRelief", value);
+                    }
+                  }}
                   className="w-full"
                 />
               </div>
@@ -257,14 +287,20 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                 <Input
                   id="pitNonTaxableIncome"
                   type="text"
+                  data-testid="input-pit-non-taxable-income"
                   value={(() => {
-                    const personalRelief = 11000000;
-                    const dependentRelief = 4400000 * (form.watch("dependants") || 0);
-                    const insuranceEmployee = Math.round((form.watch("salary") || 0) * 0.105);
+                    if (form.watch("pitNonTaxableIncome") !== undefined) {
+                      return formatNumber(form.watch("pitNonTaxableIncome"));
+                    }
+                    const personalRelief = form.watch("personalRelief") || 11000000;
+                    const dependentRelief = form.watch("dependentRelief") !== undefined ? form.watch("dependentRelief") : 4400000 * (form.watch("dependants") || 0);
+                    const insuranceEmployee = form.watch("insuranceEmployee") !== undefined ? form.watch("insuranceEmployee") : Math.round((form.watch("salary") || 0) * 0.105);
                     return formatNumber(personalRelief + dependentRelief + insuranceEmployee);
                   })()}
-                  readOnly
-                  data-testid="input-pit-non-taxable-income"
+                  onChange={(e) => {
+                    const value = parseFormattedNumber(e.target.value);
+                    form.setValue("pitNonTaxableIncome", value, { shouldValidate: true });
+                  }}
                   className="w-full"
                 />
               </div>
@@ -332,9 +368,17 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                 <Input
                   id="totalOTHours"
                   type="text"
-                  value={formatNumber(Math.round((form.watch("ot15") || 0) + (form.watch("ot20") || 0) + (form.watch("ot30") || 0) + (form.watch("ot15") || 0) * 0.5 + (form.watch("ot20") || 0) + (form.watch("ot30") || 0) * 2))}
-                  readOnly
                   data-testid="input-total-ot-hours"
+                  value={(() => {
+                    if (form.watch("totalOTHours") !== undefined) {
+                      return formatNumber(form.watch("totalOTHours"));
+                    }
+                    return formatNumber(Math.round((form.watch("ot15") || 0) + (form.watch("ot20") || 0) + (form.watch("ot30") || 0) + (form.watch("ot15") || 0) * 0.5 + (form.watch("ot20") || 0) + (form.watch("ot30") || 0) * 2));
+                  })()}
+                  onChange={(e) => {
+                    const value = parseFormattedNumber(e.target.value);
+                    form.setValue("totalOTHours", value, { shouldValidate: true });
+                  }}
                   className="w-full"
                 />
               </div>
@@ -347,15 +391,21 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                 <Input
                   id="overtimeNonePayPIT"
                   type="text"
+                  data-testid="input-overtime-none-pay-pit"
                   value={(() => {
-                    const augSalary = (form.watch("salary") || 0) / 21 * 20;
+                    if (form.watch("overtimeNonePayPIT") !== undefined) {
+                      return formatNumber(form.watch("overtimeNonePayPIT"));
+                    }
+                    const augSalary = form.watch("augSalary") !== undefined ? form.watch("augSalary") : (form.watch("salary") || 0) / 21 * 20;
                     const ot15 = form.watch("ot15") || 0;
                     const ot20 = form.watch("ot20") || 0;
                     const ot30 = form.watch("ot30") || 0;
                     return formatNumber(Math.round((augSalary / 22 / 8) * (ot15 * 0.5 + ot20 + ot30 * 2)));
                   })()}
-                  readOnly
-                  data-testid="input-overtime-none-pay-pit"
+                  onChange={(e) => {
+                    const value = parseFormattedNumber(e.target.value);
+                    form.setValue("overtimeNonePayPIT", value, { shouldValidate: true });
+                  }}
                   className="w-full"
                 />
               </div>
@@ -365,27 +415,36 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                 <Input
                   id="overtimePayPIT"
                   type="text"
+                  data-testid="input-overtime-pay-pit"
                   value={(() => {
-                    const augSalary = (form.watch("salary") || 0) / 21 * 20;
+                    if (form.watch("overtimePayPIT") !== undefined) {
+                      return formatNumber(form.watch("overtimePayPIT"));
+                    }
+                    const augSalary = form.watch("augSalary") !== undefined ? form.watch("augSalary") : (form.watch("salary") || 0) / 21 * 20;
                     const ot15 = form.watch("ot15") || 0;
                     const ot20 = form.watch("ot20") || 0;
                     const ot30 = form.watch("ot30") || 0;
                     return formatNumber(Math.floor((augSalary / 22 / 8) * (ot15 + ot20 + ot30)));
                   })()}
-                  readOnly
-                  data-testid="input-overtime-pay-pit"
+                  onChange={(e) => {
+                    const value = parseFormattedNumber(e.target.value);
+                    form.setValue("overtimePayPIT", value, { shouldValidate: true });
+                  }}
                   className="w-full"
                 />
               </div>
               
               <div className="space-y-1">
-                <Label htmlFor="allowanceTaxSection">Allowance tính</Label>
+                <Label htmlFor="allowanceTax">Allowance tính</Label>
                 <Input
-                  id="allowanceTaxSection"
+                  id="allowanceTax"
                   type="text"
+                  data-testid="input-allowance-tax"
                   value={formatNumber(form.watch("allowanceTax") || 0)}
-                  readOnly
-                  data-testid="input-allowance-section"
+                  onChange={(e) => {
+                    const value = parseFormattedNumber(e.target.value);
+                    form.setValue("allowanceTax", value, { shouldValidate: true });
+                  }}
                   className="w-full"
                 />
               </div>
@@ -395,18 +454,24 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                 <Input
                   id="totalSalary"
                   type="text"
+                  data-testid="input-total-salary"
                   value={(() => {
-                    const augSalary = Math.round((form.watch("salary") || 0) / 21 * 20);
+                    if (form.watch("totalSalary") !== undefined) {
+                      return formatNumber(form.watch("totalSalary"));
+                    }
+                    const augSalary = form.watch("augSalary") !== undefined ? form.watch("augSalary") : Math.round((form.watch("salary") || 0) / 21 * 20);
                     const bonus = form.watch("bonus") || 0;
                     const allowTax = form.watch("allowanceTax") || 0;
                     const ot15 = form.watch("ot15") || 0;
                     const ot20 = form.watch("ot20") || 0;
                     const ot30 = form.watch("ot30") || 0;
-                    const otPayPit = Math.floor((augSalary / 22 / 8) * (ot15 + ot20 + ot30));
+                    const otPayPit = form.watch("overtimePayPIT") !== undefined ? form.watch("overtimePayPIT") : Math.floor((augSalary / 22 / 8) * (ot15 + ot20 + ot30));
                     return formatNumber(augSalary + bonus + allowTax + otPayPit);
                   })()}
-                  readOnly
-                  data-testid="input-total-salary"
+                  onChange={(e) => {
+                    const value = parseFormattedNumber(e.target.value);
+                    form.setValue("totalSalary", value, { shouldValidate: true });
+                  }}
                   className="w-full"
                 />
               </div>

@@ -19,6 +19,22 @@ export const salaryInputSchema = z.object({
   ot30: z.number().min(0, "OT 3.0x hours must be positive").default(0),
   dependants: z.number().min(0, "Dependents must be positive").default(0),
   advance: z.number().min(0, "Advance payment must be positive").default(0),
+  
+  // Additional editable fields
+  augSalary: z.number().min(0).optional(),
+  insuranceEmployee: z.number().min(0).optional(),
+  personalRelief: z.number().min(0).optional(),
+  dependentRelief: z.number().min(0).optional(),
+  pitNonTaxableIncome: z.number().min(0).optional(),
+  totalOTHours: z.number().min(0).optional(),
+  overtimeNonePayPIT: z.number().min(0).optional(),
+  overtimePayPIT: z.number().min(0).optional(),
+  totalSalary: z.number().min(0).optional(),
+  assessableIncome: z.number().min(0).optional(),
+  personalIncomeTax: z.number().min(0).optional(),
+  truAdv: z.number().min(0).optional(),
+  doanPhi: z.number().min(0).optional(),
+  totalNetIncome: z.number().min(0).optional(),
 });
 
 // Salary calculation result schema

@@ -349,7 +349,9 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
 
           {/* PIT Deductions */}
           <div className="space-y-4">
-            <h3 className="text-lg font-medium">PIT Deductions</h3>
+            <h3 className="font-medium text-card-foreground border-l-4 border-primary pl-3">
+              PIT Deductions
+            </h3>
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="space-y-2">

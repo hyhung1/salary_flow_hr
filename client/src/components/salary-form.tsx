@@ -314,7 +314,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
               </div>
             </div>
             
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-3 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="totalOTHours">Total OT hours</Label>
                 <Input
@@ -341,6 +341,24 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                   })()}
                   readOnly
                   data-testid="input-overtime-pay-pit"
+                  className="w-full"
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="overtimeNonePayPIT">Over time none pay PIT</Label>
+                <Input
+                  id="overtimeNonePayPIT"
+                  type="text"
+                  value={(() => {
+                    const augSalary = (form.watch("salary") || 0) / 21 * 20;
+                    const ot15 = form.watch("ot15") || 0;
+                    const ot20 = form.watch("ot20") || 0;
+                    const ot30 = form.watch("ot30") || 0;
+                    return formatNumber(Math.round((augSalary / 22 / 8) * (ot15 * 0.5 + ot20 + ot30 * 2)));
+                  })()}
+                  readOnly
+                  data-testid="input-overtime-none-pay-pit"
                   className="w-full"
                 />
               </div>

@@ -445,6 +445,185 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
 
 
 
+          {/* After Tax */}
+          <div className="space-y-4">
+            <h3 className="font-medium text-card-foreground border-l-4 border-primary pl-3">
+              After Tax
+            </h3>
+            
+            {/* First row: Allowance tính thuế, Assessable income, Personal Income tax, Trừ Adv */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-10">
+              <div className="space-y-1">
+                <Label htmlFor="allowanceTaxAfter">Allowance tính thuế</Label>
+                <Input
+                  id="allowanceTaxAfter"
+                  type="text"
+                  value={formatNumber(form.watch("allowanceTax") || 0)}
+                  readOnly
+                  data-testid="input-allowance-tax-after"
+                  className="w-full"
+                />
+              </div>
+              
+              <div className="space-y-1">
+                <Label htmlFor="assessableIncome">Assessable income</Label>
+                <Input
+                  id="assessableIncome"
+                  type="text"
+                  value={(() => {
+                    const augSalary = Math.round((form.watch("salary") || 0) / 21 * 20);
+                    const bonus = form.watch("bonus") || 0;
+                    const allowTax = form.watch("allowanceTax") || 0;
+                    const ot15 = form.watch("ot15") || 0;
+                    const ot20 = form.watch("ot20") || 0;
+                    const ot30 = form.watch("ot30") || 0;
+                    const otPayPit = Math.floor((augSalary / 22 / 8) * (ot15 + ot20 + ot30));
+                    const totalSalary = augSalary + bonus + allowTax + otPayPit;
+                    
+                    const personalRelief = 11000000;
+                    const dependentRelief = 4400000 * (form.watch("dependants") || 0);
+                    const insuranceEmployee = Math.round((form.watch("salary") || 0) * 0.105);
+                    
+                    return formatNumber(Math.max(0, totalSalary - (insuranceEmployee + personalRelief + dependentRelief)));
+                  })()}
+                  readOnly
+                  data-testid="input-assessable-income"
+                  className="w-full"
+                />
+              </div>
+              
+              <div className="space-y-1">
+                <Label htmlFor="personalIncomeTax">Personal Income tax</Label>
+                <Input
+                  id="personalIncomeTax"
+                  type="text"
+                  value={(() => {
+                    const augSalary = Math.round((form.watch("salary") || 0) / 21 * 20);
+                    const bonus = form.watch("bonus") || 0;
+                    const allowTax = form.watch("allowanceTax") || 0;
+                    const ot15 = form.watch("ot15") || 0;
+                    const ot20 = form.watch("ot20") || 0;
+                    const ot30 = form.watch("ot30") || 0;
+                    const otPayPit = Math.floor((augSalary / 22 / 8) * (ot15 + ot20 + ot30));
+                    const totalSalary = augSalary + bonus + allowTax + otPayPit;
+                    
+                    const personalRelief = 11000000;
+                    const dependentRelief = 4400000 * (form.watch("dependants") || 0);
+                    const insuranceEmployee = Math.round((form.watch("salary") || 0) * 0.105);
+                    
+                    const taxableIncome = Math.max(0, totalSalary - (insuranceEmployee + personalRelief + dependentRelief));
+                    
+                    // Progressive tax calculation
+                    const brackets = [
+                      [5000000, 0.05, 0],
+                      [10000000, 0.10, 250000],
+                      [18000000, 0.15, 750000],
+                      [32000000, 0.20, 1650000],
+                      [52000000, 0.25, 3250000],
+                      [80000000, 0.30, 5850000],
+                      [Infinity, 0.35, 9850000]
+                    ];
+                    
+                    let pit = 0;
+                    for (const [limit, rate, deduction] of brackets) {
+                      if (taxableIncome <= limit) {
+                        pit = taxableIncome * rate - deduction;
+                        break;
+                      }
+                    }
+                    
+                    return formatNumber(Math.round(Math.max(pit, 0)));
+                  })()}
+                  readOnly
+                  data-testid="input-personal-income-tax"
+                  className="w-full"
+                />
+              </div>
+              
+              <div className="space-y-1">
+                <Label htmlFor="truAdv">Trừ Adv</Label>
+                <Input
+                  id="truAdv"
+                  type="text"
+                  value={formatNumber(form.watch("advance") || 0)}
+                  readOnly
+                  data-testid="input-tru-adv"
+                  className="w-full"
+                />
+              </div>
+            </div>
+            
+            {/* Second row: Đoàn phí, Total Net Income */}
+            <div className="grid grid-cols-2 md:grid-cols-2 gap-10">
+              <div className="space-y-1">
+                <Label htmlFor="doanPhi">Đoàn phí</Label>
+                <Input
+                  id="doanPhi"
+                  type="text"
+                  value={(() => {
+                    const salary = form.watch("salary") || 0;
+                    return formatNumber(Math.min(salary * 0.005, 234000));
+                  })()}
+                  readOnly
+                  data-testid="input-doan-phi"
+                  className="w-full"
+                />
+              </div>
+              
+              <div className="space-y-1">
+                <Label htmlFor="totalNetIncome">Total Net Income</Label>
+                <Input
+                  id="totalNetIncome"
+                  type="text"
+                  value={(() => {
+                    const augSalary = Math.round((form.watch("salary") || 0) / 21 * 20);
+                    const bonus = form.watch("bonus") || 0;
+                    const allowTax = form.watch("allowanceTax") || 0;
+                    const ot15 = form.watch("ot15") || 0;
+                    const ot20 = form.watch("ot20") || 0;
+                    const ot30 = form.watch("ot30") || 0;
+                    const otPayPit = Math.floor((augSalary / 22 / 8) * (ot15 + ot20 + ot30));
+                    const otNonePayPit = Math.round((augSalary / 22 / 8) * (ot15 * 0.5 + ot20 + ot30 * 2));
+                    const totalSalary = augSalary + bonus + allowTax + otPayPit;
+                    
+                    const personalRelief = 11000000;
+                    const dependentRelief = 4400000 * (form.watch("dependants") || 0);
+                    const insuranceEmployee = Math.round((form.watch("salary") || 0) * 0.105);
+                    const unionFee = Math.min((form.watch("salary") || 0) * 0.005, 234000);
+                    const advance = form.watch("advance") || 0;
+                    
+                    const taxableIncome = Math.max(0, totalSalary - (insuranceEmployee + personalRelief + dependentRelief));
+                    
+                    // Progressive tax calculation
+                    const brackets = [
+                      [5000000, 0.05, 0],
+                      [10000000, 0.10, 250000],
+                      [18000000, 0.15, 750000],
+                      [32000000, 0.20, 1650000],
+                      [52000000, 0.25, 3250000],
+                      [80000000, 0.30, 5850000],
+                      [Infinity, 0.35, 9850000]
+                    ];
+                    
+                    let pit = 0;
+                    for (const [limit, rate, deduction] of brackets) {
+                      if (taxableIncome <= limit) {
+                        pit = taxableIncome * rate - deduction;
+                        break;
+                      }
+                    }
+                    const personalIncomeTax = Math.round(Math.max(pit, 0));
+                    
+                    return formatNumber(Math.round(totalSalary - personalIncomeTax - insuranceEmployee - unionFee + otNonePayPit - advance));
+                  })()}
+                  readOnly
+                  data-testid="input-total-net-income"
+                  className="w-full"
+                />
+              </div>
+            </div>
+          </div>
+
           {/* Additional Deductions */}
           <div className="space-y-4">
             <h3 className="font-medium text-card-foreground border-l-4 border-primary pl-3">

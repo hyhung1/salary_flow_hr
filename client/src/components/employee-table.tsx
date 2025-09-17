@@ -85,9 +85,22 @@ export function EmployeeTable({ onAddEmployee, currentCalculation }: EmployeeTab
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
-      // Note: Success toast is handled by individual mutation calls (auto-update vs manual)
+      setAutoUpdateStatus('saved');
+      // Reset to idle after 2 seconds
+      setTimeout(() => setAutoUpdateStatus('idle'), 2000);
+      
+      // Check if there are newer changes to save after successful save
+      if (existingEmployee) {
+        const latestPendingHash = pendingHashRef.current[existingEmployee.employeeNo];
+        const lastSavedHash = lastSyncedHashRef.current[existingEmployee.employeeNo];
+        if (latestPendingHash && latestPendingHash !== lastSavedHash) {
+          // Schedule save for newer changes
+          scheduleSave(existingEmployee.id, existingEmployee.employeeNo, latestPendingHash);
+        }
+      }
     },
     onError: () => {
+      setAutoUpdateStatus('error');
       // Show error toast for manual retries only
       if (lastTriggerRef.current === 'manual') {
         toast({
@@ -123,23 +136,10 @@ export function EmployeeTable({ onAddEmployee, currentCalculation }: EmployeeTab
     setAutoUpdateStatus('saving');
     
     debounceTimerRef.current = setTimeout(() => {
-      updateCurrentEmployee.mutate(employeeId, {
-        onSuccess: () => {
-          lastSyncedHashRef.current[employeeNo] = hashToSave;
-          setAutoUpdateStatus('saved');
-          // Reset to idle after 2 seconds
-          setTimeout(() => setAutoUpdateStatus('idle'), 2000);
-          
-          // Check if there are newer changes to save
-          const latestPendingHash = pendingHashRef.current[employeeNo];
-          if (latestPendingHash && latestPendingHash !== hashToSave) {
-            scheduleSave(employeeId, employeeNo, latestPendingHash);
-          }
-        },
-        onError: () => {
-          setAutoUpdateStatus('error');
-        }
-      });
+      // Call the mutation
+      updateCurrentEmployee.mutate(employeeId);
+      // Update the hash we're attempting to save
+      lastSyncedHashRef.current[employeeNo] = hashToSave;
     }, 800); // 800ms debounce
   };
   
@@ -209,18 +209,10 @@ export function EmployeeTable({ onAddEmployee, currentCalculation }: EmployeeTab
       const currentHash = createCalculationHash(currentCalculation);
       lastTriggerRef.current = 'manual';
       setAutoUpdateStatus('saving');
+      lastSyncedHashRef.current[existingEmployee.employeeNo] = currentHash;
+      pendingHashRef.current[existingEmployee.employeeNo] = currentHash;
       
-      updateCurrentEmployee.mutate(existingEmployee.id, {
-        onSuccess: () => {
-          lastSyncedHashRef.current[existingEmployee.employeeNo] = currentHash;
-          pendingHashRef.current[existingEmployee.employeeNo] = currentHash;
-          setAutoUpdateStatus('saved');
-          setTimeout(() => setAutoUpdateStatus('idle'), 2000);
-        },
-        onError: () => {
-          setAutoUpdateStatus('error');
-        }
-      });
+      updateCurrentEmployee.mutate(existingEmployee.id);
     }
   };
 
@@ -316,29 +308,38 @@ export function EmployeeTable({ onAddEmployee, currentCalculation }: EmployeeTab
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {employees.map((employee) => (
-                  <TableRow key={employee.id} data-testid={`row-employee-${employee.id}`}>
-                    <TableCell className="font-medium">
-                      {employee.employeeNo}
-                    </TableCell>
-                    <TableCell>{employee.name}</TableCell>
-                    <TableCell className="text-right">
-                      {formatCurrency(employee.augSalary)}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      {formatNumber(employee.totalOTHours)}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      {formatCurrency(employee.personalIncomeTax)}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      {formatCurrency(employee.employeeInsurance)}
-                    </TableCell>
-                    <TableCell className="text-right font-semibold">
-                      {formatCurrency(employee.totalNetIncome)}
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {employees.map((employee) => {
+                  // If this employee is being edited, show current form values
+                  const isBeingEdited = currentCalculation && 
+                    employee.employeeNo === currentCalculation.employeeNo;
+                  
+                  const displayData = isBeingEdited && currentCalculation ? 
+                    currentCalculation : employee;
+                  
+                  return (
+                    <TableRow key={employee.id} data-testid={`row-employee-${employee.id}`}>
+                      <TableCell className="font-medium">
+                        {employee.employeeNo}
+                      </TableCell>
+                      <TableCell>{displayData.name}</TableCell>
+                      <TableCell className="text-right">
+                        {formatCurrency(displayData.augSalary)}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {formatNumber(displayData.totalOTHours)}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {formatCurrency(displayData.personalIncomeTax)}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {formatCurrency(displayData.employeeInsurance)}
+                      </TableCell>
+                      <TableCell className="text-right font-semibold">
+                        {formatCurrency(displayData.totalNetIncome)}
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
           )}

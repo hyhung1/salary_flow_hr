@@ -215,20 +215,6 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
             
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="totalOTHours">Total OT hours</Label>
-                <Input
-                  id="totalOTHours"
-                  type="text"
-                  value={((form.watch("ot15") || 0) + (form.watch("ot20") || 0) + (form.watch("ot30") || 0) + (form.watch("ot15") || 0) * 0.5 + (form.watch("ot20") || 0) + (form.watch("ot30") || 0) * 2).toFixed(1)}
-                  readOnly
-                  data-testid="input-total-ot-hours"
-                  className="w-full"
-                />
-                {/* Placeholder to maintain consistent height alignment with other fields */}
-                <div className="h-5"></div>
-              </div>
-              
-              <div className="space-y-2">
                 <Label htmlFor="ot15">OT 1.5x (hours)</Label>
                 <Input
                   id="ot15"
@@ -274,6 +260,20 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                 {form.formState.errors.ot30 && (
                   <p className="text-sm text-red-500">{form.formState.errors.ot30.message}</p>
                 )}
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="totalOTHours">Total OT hours</Label>
+                <Input
+                  id="totalOTHours"
+                  type="text"
+                  value={Math.round((form.watch("ot15") || 0) + (form.watch("ot20") || 0) + (form.watch("ot30") || 0) + (form.watch("ot15") || 0) * 0.5 + (form.watch("ot20") || 0) + (form.watch("ot30") || 0) * 2).toString()}
+                  readOnly
+                  data-testid="input-total-ot-hours"
+                  className="w-full"
+                />
+                {/* Placeholder to maintain consistent height alignment with other fields */}
+                <div className="h-5"></div>
               </div>
             </div>
           </div>

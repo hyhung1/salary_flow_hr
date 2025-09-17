@@ -384,7 +384,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
             {/* First row: OT15, OT20, OT30, Allowance tính */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-10">
               <div className="space-y-1">
-                <Label htmlFor="ot15">OT15</Label>
+                <Label htmlFor="ot15">OT (1.5 %)</Label>
                 <Input
                   id="ot15"
                   type="number"
@@ -400,7 +400,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
               </div>
               
               <div className="space-y-1">
-                <Label htmlFor="ot20">OT20</Label>
+                <Label htmlFor="ot20">OT(2.0%)</Label>
                 <Input
                   id="ot20"
                   type="number"
@@ -416,7 +416,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
               </div>
               
               <div className="space-y-1">
-                <Label htmlFor="ot30">OT30</Label>
+                <Label htmlFor="ot30">OT(3.0%)</Label>
                 <Input
                   id="ot30"
                   type="number"
@@ -547,7 +547,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
             {/* Row: Trừ Adv, Assessable income, Personal Income tax, Đoàn phí, Total Net Income */}
             <div className="grid grid-cols-2 md:grid-cols-5 gap-10">
               <div className="space-y-1">
-                <Label htmlFor="advance">Trừ Adv</Label>
+                <Label htmlFor="advance">Adv</Label>
                 <Input
                   id="advance"
                   type="text"

@@ -215,13 +215,13 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
             
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="heso">He so (coefficient)</Label>
+                <Label htmlFor="totalOTHours">Total OT hours</Label>
                 <Input
-                  id="heso"
+                  id="totalOTHours"
                   type="text"
-                  value={((form.watch("ot15") || 0) * 0.5 + (form.watch("ot20") || 0) * 1 + (form.watch("ot30") || 0) * 2).toFixed(1)}
+                  value={(form.watch("ot15") || 0) + (form.watch("ot20") || 0) + (form.watch("ot30") || 0)}
                   readOnly
-                  data-testid="input-he-so"
+                  data-testid="input-total-ot-hours"
                   className="w-full"
                 />
                 {/* Placeholder to maintain consistent height alignment with other fields */}

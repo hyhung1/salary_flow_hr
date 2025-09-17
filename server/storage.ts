@@ -1,4 +1,4 @@
-import { SalaryResult, SalaryInput, BatchSalaryResult } from "@shared/schema";
+import { SalaryResult, SalaryInput } from "@shared/schema";
 import { randomUUID } from "crypto";
 
 export interface IStorage {
@@ -8,23 +8,15 @@ export interface IStorage {
   getAllSalaryCalculations(): Promise<SalaryResult[]>;
   deleteSalaryCalculation(id: string): Promise<boolean>;
   
-  // Batch operations
-  getAllResults(): Promise<SalaryResult[]>;
-  saveRun(run: BatchSalaryResult): Promise<BatchSalaryResult>;
-  getRun(runId: string): Promise<BatchSalaryResult | undefined>;
-  getAllRuns(): Promise<BatchSalaryResult[]>;
-  
   // Export functionality
   exportCalculationsToJson(): Promise<SalaryResult[]>;
 }
 
 export class MemStorage implements IStorage {
   private calculations: Map<string, SalaryResult>;
-  private runs: Map<string, BatchSalaryResult>;
 
   constructor() {
     this.calculations = new Map();
-    this.runs = new Map();
   }
 
   async saveSalaryCalculation(calculation: SalaryResult): Promise<SalaryResult> {
@@ -48,27 +40,6 @@ export class MemStorage implements IStorage {
 
   async deleteSalaryCalculation(id: string): Promise<boolean> {
     return this.calculations.delete(id);
-  }
-
-  async getAllResults(): Promise<SalaryResult[]> {
-    return this.getAllSalaryCalculations();
-  }
-
-  async saveRun(run: BatchSalaryResult): Promise<BatchSalaryResult> {
-    const runWithTimestamp = {
-      ...run,
-      generatedAt: new Date().toISOString(),
-    };
-    this.runs.set(run.runId, runWithTimestamp);
-    return runWithTimestamp;
-  }
-
-  async getRun(runId: string): Promise<BatchSalaryResult | undefined> {
-    return this.runs.get(runId);
-  }
-
-  async getAllRuns(): Promise<BatchSalaryResult[]> {
-    return Array.from(this.runs.values());
   }
 
   async exportCalculationsToJson(): Promise<SalaryResult[]> {

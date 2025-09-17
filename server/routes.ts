@@ -1,17 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
-import { nanoid } from "nanoid";
 import { storage } from "./storage";
-import { 
-  salaryInputSchema, 
-  batchSalaryInputSchema,
-  exportQuerySchema,
-  type SalaryInput, 
-  type SalaryResult,
-  type BatchSalaryInput,
-  type BatchSalaryResult,
-  type ExportQuery
-} from "@shared/schema";
+import { salaryInputSchema, type SalaryInput, type SalaryResult } from "@shared/schema";
 
 // Vietnamese tax brackets for 2024
 const TAX_BRACKETS = [
@@ -97,26 +87,6 @@ function calculateSalary(input: SalaryInput): SalaryResult {
   };
 }
 
-// Helper function to calculate batch totals
-function calculateBatchTotals(results: SalaryResult[]) {
-  return results.reduce(
-    (totals, result) => ({
-      totalGross: totals.totalGross + result.totalSalary,
-      totalPIT: totals.totalPIT + result.personalIncomeTax,
-      totalInsurance: totals.totalInsurance + result.employeeInsurance,
-      totalUnion: totals.totalUnion + result.unionFee,
-      totalNet: totals.totalNet + result.totalNetIncome,
-    }),
-    {
-      totalGross: 0,
-      totalPIT: 0,
-      totalInsurance: 0,
-      totalUnion: 0,
-      totalNet: 0,
-    }
-  );
-}
-
 export async function registerRoutes(app: Express): Promise<Server> {
   
   // Calculate salary endpoint
@@ -144,104 +114,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Export calculations to JSON with optional filtering
+  // Export calculations to JSON
   app.get("/api/salary/export", async (req, res) => {
     try {
-      // Validate query parameters using schema
-      const validatedQuery = exportQuerySchema.parse(req.query);
-      const { ids, period } = validatedQuery;
-      
-      let calculations = await storage.exportCalculationsToJson();
-      
-      // Filter by employee IDs if provided
-      if (ids) {
-        const employeeIds = ids.split(',').map(id => id.trim());
-        calculations = calculations.filter(calc => employeeIds.includes(calc.employeeNo));
-      }
-      
-      // Create batch result format
-      const runId = nanoid();
-      const totals = calculateBatchTotals(calculations);
-      
-      const batchResult: BatchSalaryResult = {
-        runId,
-        period,
-        results: calculations,
-        totals,
-        generatedAt: new Date().toISOString(),
-      };
-      
+      const calculations = await storage.exportCalculationsToJson();
       res.setHeader('Content-Type', 'application/json');
       res.setHeader('Content-Disposition', 'attachment; filename="salary_calculations.json"');
-      res.json(batchResult);
+      res.json(calculations);
     } catch (error: any) {
-      res.status(400).json({ 
-        message: "Invalid query parameters", 
-        errors: error.errors || [error.message] 
-      });
-    }
-  });
-
-  // Batch calculate salary endpoint
-  app.post("/api/salary/calculate/batch", async (req, res) => {
-    try {
-      // Get period from query parameter
-      const { period } = req.query;
-      
-      // Validate input as bare array (BatchSalaryInput)
-      const validatedInputs = batchSalaryInputSchema.parse(req.body);
-      
-      // Calculate all employees in parallel
-      const results = validatedInputs.map(calculateSalary);
-      
-      // Calculate totals
-      const totals = calculateBatchTotals(results);
-      
-      // Create batch result
-      const runId = nanoid();
-      const batchResult: BatchSalaryResult = {
-        runId,
-        period: typeof period === 'string' ? period : undefined,
-        results,
-        totals,
-        generatedAt: new Date().toISOString(),
-      };
-      
-      // Save the batch run
-      const savedRun = await storage.saveRun(batchResult);
-      
-      res.json(savedRun);
-    } catch (error: any) {
-      res.status(400).json({ 
-        message: "Invalid batch input data", 
-        errors: error.errors || [error.message] 
-      });
-    }
-  });
-
-  // Get all batch runs
-  app.get("/api/runs", async (req, res) => {
-    try {
-      const runs = await storage.getAllRuns();
-      res.json(runs);
-    } catch (error: any) {
-      res.status(500).json({ message: "Failed to retrieve batch runs" });
-    }
-  });
-
-  // Get specific batch run
-  app.get("/api/runs/:runId", async (req, res) => {
-    try {
-      const { runId } = req.params;
-      const run = await storage.getRun(runId);
-      
-      if (!run) {
-        return res.status(404).json({ message: "Batch run not found" });
-      }
-      
-      res.json(run);
-    } catch (error: any) {
-      res.status(500).json({ message: "Failed to retrieve batch run" });
+      res.status(500).json({ message: "Failed to export calculations" });
     }
   });
 

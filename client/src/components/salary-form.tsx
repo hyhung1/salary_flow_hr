@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Calculator, Eraser, Edit, Save } from "lucide-react";
+import { Calculator, Eraser, Edit } from "lucide-react";
 import { salaryInputSchema, type SalaryInput, type SalaryResult } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 
@@ -15,23 +15,13 @@ interface SalaryFormProps {
   onCalculationComplete: (result: SalaryResult) => void;
   onClear?: () => void;
   resetTrigger?: number;
-  initialValues?: SalaryInput;
-  onSave?: (data: SalaryInput) => void;
-  mode?: 'add' | 'edit' | 'standalone';
 }
 
 export interface SalaryFormRef {
   reset: () => void;
 }
 
-export function SalaryForm({ 
-  onCalculationComplete, 
-  onClear, 
-  resetTrigger, 
-  initialValues,
-  onSave,
-  mode = 'standalone'
-}: SalaryFormProps) {
+export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: SalaryFormProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -48,31 +38,20 @@ export function SalaryForm({
     advance: 0,
   }), []);
 
-  // Use initialValues if provided, otherwise use default values
-  const defaultFormValues = useMemo(() => {
-    if (initialValues) {
-      return initialValues;
-    }
-    if (mode === 'standalone') {
-      return {
-        employeeNo: "VIVN-0001",
-        name: "Nguyễn Văn A",
-        salary: 15000000,
-        bonus: 800000,
-        allowanceTax: 300000,
-        ot15: 8,
-        ot20: 4,
-        ot30: 2,
-        dependants: 2,
-        advance: 0,
-      };
-    }
-    return emptyValues;
-  }, [initialValues, mode, emptyValues]);
-
   const form = useForm<SalaryInput>({
     resolver: zodResolver(salaryInputSchema),
-    defaultValues: defaultFormValues,
+    defaultValues: {
+      employeeNo: "VIVN-0001",
+      name: "Nguyễn Văn A",
+      salary: 15000000,
+      bonus: 800000,
+      allowanceTax: 300000,
+      ot15: 8,
+      ot20: 4,
+      ot30: 2,
+      dependants: 2,
+      advance: 0,
+    },
   });
 
   const calculateMutation = useMutation({
@@ -101,20 +80,6 @@ export function SalaryForm({
     calculateMutation.mutate(data);
   };
 
-  const handleSave = () => {
-    if (onSave) {
-      const formData = form.getValues();
-      // Validate the form first
-      form.handleSubmit((data) => {
-        onSave(data);
-        toast({
-          title: mode === 'edit' ? "Employee Updated" : "Employee Added",
-          description: "Employee information has been saved successfully.",
-        });
-      })();
-    }
-  };
-
   const handleReset = useCallback(() => {
     form.reset(emptyValues);
     onClear?.(); // Let parent component handle result clearing
@@ -127,13 +92,6 @@ export function SalaryForm({
       // Don't call onClear here to avoid feedback loop
     }
   }, [resetTrigger, form, emptyValues]);
-
-  // Update form when initialValues change (for edit mode)
-  useEffect(() => {
-    if (initialValues) {
-      form.reset(initialValues);
-    }
-  }, [initialValues, form]);
 
   return (
     <Card className="w-full">
@@ -338,31 +296,15 @@ export function SalaryForm({
               <Calculator className="mr-2 h-4 w-4" />
               {calculateMutation.isPending ? "Calculating..." : "Calculate Salary"}
             </Button>
-            
-            {(mode === 'add' || mode === 'edit') && onSave && (
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={handleSave}
-                data-testid="button-save"
-                className="flex-1"
-              >
-                <Save className="mr-2 h-4 w-4" />
-                {mode === 'edit' ? 'Update' : 'Save'}
-              </Button>
-            )}
-            
-            {mode === 'standalone' && (
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={handleReset}
-                data-testid="button-clear"
-              >
-                <Eraser className="mr-2 h-4 w-4" />
-                Clear
-              </Button>
-            )}
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={handleReset}
+              data-testid="button-clear"
+            >
+              <Eraser className="mr-2 h-4 w-4" />
+              Clear
+            </Button>
           </div>
         </form>
       </CardContent>

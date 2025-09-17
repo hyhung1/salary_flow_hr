@@ -149,9 +149,10 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
               Salary Components
             </h3>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* First row */}
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="salary">Base Salary (VND)</Label>
+                <Label htmlFor="salary">Base Salary</Label>
                 <Input
                   id="salary"
                   type="text"
@@ -169,7 +170,19 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
               </div>
               
               <div className="space-y-2">
-                <Label htmlFor="bonus">Bonus (VND)</Label>
+                <Label htmlFor="augSalary">Aug's Salary</Label>
+                <Input
+                  id="augSalary"
+                  type="text"
+                  value={formatNumber(Math.round((form.watch("salary") || 0) / 21 * 20))}
+                  readOnly
+                  data-testid="input-aug-salary"
+                  className="w-full"
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="bonus">Bonus</Label>
                 <Input
                   id="bonus"
                   type="text"
@@ -187,7 +200,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
               </div>
               
               <div className="space-y-2">
-                <Label htmlFor="allowanceTax">Taxable Allowance (VND)</Label>
+                <Label htmlFor="allowanceTax">Allowance tính thuế</Label>
                 <Input
                   id="allowanceTax"
                   type="text"
@@ -205,33 +218,20 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
               </div>
               
               <div className="space-y-2">
-                <Label htmlFor="dependants">Number of Dependents</Label>
+                <Label htmlFor="doanPhi">Đoàn phí</Label>
                 <Input
-                  id="dependants"
-                  type="number"
-                  data-testid="input-dependents"
-                  {...form.register("dependants", { valueAsNumber: true })}
+                  id="doanPhi"
+                  type="text"
+                  value={formatNumber(Math.min(Math.round((form.watch("salary") || 0) * 0.005), 234000))}
+                  readOnly
+                  data-testid="input-doan-phi"
                   className="w-full"
                 />
-                {form.formState.errors.dependants && (
-                  <p className="text-sm text-red-500">{form.formState.errors.dependants.message}</p>
-                )}
               </div>
             </div>
             
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="augSalary">Aug's salary</Label>
-                <Input
-                  id="augSalary"
-                  type="text"
-                  value={formatNumber(Math.round((form.watch("salary") || 0) / 21 * 20))}
-                  readOnly
-                  data-testid="input-aug-salary"
-                  className="w-full"
-                />
-              </div>
-              
+            {/* Second row */}
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="personalRelief">Personal relief</Label>
                 <Input
@@ -245,6 +245,20 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
               </div>
               
               <div className="space-y-2">
+                <Label htmlFor="dependants">Dependants</Label>
+                <Input
+                  id="dependants"
+                  type="number"
+                  data-testid="input-dependents"
+                  {...form.register("dependants", { valueAsNumber: true })}
+                  className="w-full"
+                />
+                {form.formState.errors.dependants && (
+                  <p className="text-sm text-red-500">{form.formState.errors.dependants.message}</p>
+                )}
+              </div>
+              
+              <div className="space-y-2">
                 <Label htmlFor="dependentRelief">Dependent relief</Label>
                 <Input
                   id="dependentRelief"
@@ -252,6 +266,35 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
                   value={formatNumber(4400000 * (form.watch("dependants") || 0))}
                   readOnly
                   data-testid="input-dependent-relief"
+                  className="w-full"
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="insuranceEmployee" className="text-sm">Insurance contribution - Employee's pay (10.5%)</Label>
+                <Input
+                  id="insuranceEmployee"
+                  type="text"
+                  value={formatNumber(Math.round((form.watch("salary") || 0) * 0.105))}
+                  readOnly
+                  data-testid="input-insurance-employee"
+                  className="w-full"
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="pitNonTaxableIncome">thu nhập ko tính thuế (PIT)</Label>
+                <Input
+                  id="pitNonTaxableIncome"
+                  type="text"
+                  value={(() => {
+                    const personalRelief = 11000000;
+                    const dependentRelief = 4400000 * (form.watch("dependants") || 0);
+                    const insuranceEmployee = Math.round((form.watch("salary") || 0) * 0.105);
+                    return formatNumber(personalRelief + dependentRelief + insuranceEmployee);
+                  })()}
+                  readOnly
+                  data-testid="input-pit-non-taxable-income"
                   className="w-full"
                 />
               </div>
@@ -365,88 +408,7 @@ export function SalaryForm({ onCalculationComplete, onClear, resetTrigger }: Sal
             </div>
           </div>
 
-          {/* PIT Deductions */}
-          <div className="space-y-4">
-            <h3 className="font-medium text-card-foreground border-l-4 border-primary pl-3">
-              PIT Deductions
-            </h3>
-            
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="pitPersonalRelief" className="block min-h-[40px]">Personal relief</Label>
-                <Input
-                  id="pitPersonalRelief"
-                  type="text"
-                  value={formatNumber(11000000)}
-                  readOnly
-                  data-testid="input-pit-personal-relief"
-                  className="w-full"
-                />
-              </div>
-              
-              <div className="space-y-2">
-                <Label htmlFor="pitDependentRelief" className="block min-h-[40px]">Dependent relief</Label>
-                <Input
-                  id="pitDependentRelief"
-                  type="text"
-                  value={formatNumber(4400000 * (form.watch("dependants") || 0))}
-                  readOnly
-                  data-testid="input-pit-dependent-relief"
-                  className="w-full"
-                />
-              </div>
-              
-              <div className="space-y-2">
-                <Label htmlFor="pitNonTaxableIncome" className="block min-h-[40px]">thu nhập ko tính thuế (PIT)</Label>
-                <Input
-                  id="pitNonTaxableIncome"
-                  type="text"
-                  value={(() => {
-                    const personalRelief = 11000000;
-                    const dependentRelief = 4400000 * (form.watch("dependants") || 0);
-                    const insuranceEmployee = Math.round((form.watch("salary") || 0) * 0.105);
-                    return formatNumber(personalRelief + dependentRelief + insuranceEmployee);
-                  })()}
-                  readOnly
-                  data-testid="input-pit-non-taxable-income"
-                  className="w-full"
-                />
-              </div>
-            </div>
-          </div>
 
-          {/* Other fees */}
-          <div className="space-y-4">
-            <h3 className="font-medium text-card-foreground border-l-4 border-primary pl-3">
-              Other fees
-            </h3>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="insuranceEmployee" className="block min-h-[40px]">Insurance contribution - Employee's pay (10.5%)</Label>
-                <Input
-                  id="insuranceEmployee"
-                  type="text"
-                  value={formatNumber(Math.round((form.watch("salary") || 0) * 0.105))}
-                  readOnly
-                  data-testid="input-insurance-employee"
-                  className="w-full"
-                />
-              </div>
-              
-              <div className="space-y-2">
-                <Label htmlFor="doanPhi" className="block min-h-[40px]">Đoàn phí</Label>
-                <Input
-                  id="doanPhi"
-                  type="text"
-                  value={formatNumber(Math.min(Math.round((form.watch("salary") || 0) * 0.005), 234000))}
-                  readOnly
-                  data-testid="input-doan-phi"
-                  className="w-full"
-                />
-              </div>
-            </div>
-          </div>
 
           {/* Additional Deductions */}
           <div className="space-y-4">

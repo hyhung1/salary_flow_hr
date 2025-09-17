@@ -1,0 +1,253 @@
+"""
+Pydantic models that mirror TypeScript schemas from shared/schema.ts.
+Maintains exact JSON compatibility with the frontend using camelCase field names.
+"""
+from typing import Optional
+from datetime import datetime
+from pydantic import BaseModel, Field, field_validator
+
+
+class Employee(BaseModel):
+    """Employee information model"""
+    id: Optional[str] = None
+    employeeNo: str = Field(..., min_length=1, description="Employee number is required")
+    name: str = Field(..., min_length=1, description="Employee name is required")
+    
+    @field_validator('employeeNo')
+    @classmethod
+    def validate_employee_no(cls, v: str) -> str:
+        if not v or not v.strip():
+            raise ValueError("Employee number is required")
+        return v
+    
+    @field_validator('name')
+    @classmethod
+    def validate_name(cls, v: str) -> str:
+        if not v or not v.strip():
+            raise ValueError("Employee name is required")
+        return v
+
+
+class SalaryInput(BaseModel):
+    """Salary calculation input model"""
+    # Required fields
+    employeeNo: str = Field(..., min_length=1, description="Employee number is required")
+    name: str = Field(..., min_length=1, description="Employee name is required")
+    salary: float = Field(..., ge=0, description="Base salary must be positive")
+    
+    # Fields with defaults
+    bonus: float = Field(default=0, ge=0, description="Bonus must be positive")
+    allowanceTax: float = Field(default=0, ge=0, description="Allowance must be positive")
+    ot15: float = Field(default=0, ge=0, description="OT 1.5x hours must be positive")
+    ot20: float = Field(default=0, ge=0, description="OT 2.0x hours must be positive")
+    ot30: float = Field(default=0, ge=0, description="OT 3.0x hours must be positive")
+    dependants: float = Field(default=0, ge=0, description="Dependents must be positive")
+    advance: float = Field(default=0, ge=0, description="Advance payment must be positive")
+    
+    # Additional editable fields (optional)
+    augSalary: Optional[float] = Field(default=None, ge=0)
+    insuranceEmployee: Optional[float] = Field(default=None, ge=0)
+    personalRelief: Optional[float] = Field(default=None, ge=0)
+    dependentRelief: Optional[float] = Field(default=None, ge=0)
+    pitNonTaxableIncome: Optional[float] = Field(default=None, ge=0)
+    totalOTHours: Optional[float] = Field(default=None, ge=0)
+    overtimeNonePayPIT: Optional[float] = Field(default=None, ge=0)
+    overtimePayPIT: Optional[float] = Field(default=None, ge=0)
+    totalSalary: Optional[float] = Field(default=None, ge=0)
+    assessableIncome: Optional[float] = Field(default=None, ge=0)
+    personalIncomeTax: Optional[float] = Field(default=None, ge=0)
+    truAdv: Optional[float] = Field(default=None, ge=0)
+    doanPhi: Optional[float] = Field(default=None, ge=0)
+    totalNetIncome: Optional[float] = Field(default=None, ge=0)
+    
+    @field_validator('employeeNo')
+    @classmethod
+    def validate_employee_no(cls, v: str) -> str:
+        if not v or not v.strip():
+            raise ValueError("Employee number is required")
+        return v
+    
+    @field_validator('name')
+    @classmethod
+    def validate_name(cls, v: str) -> str:
+        if not v or not v.strip():
+            raise ValueError("Employee name is required")
+        return v
+    
+    @field_validator('salary')
+    @classmethod
+    def validate_salary(cls, v: float) -> float:
+        if v < 0:
+            raise ValueError("Base salary must be positive")
+        return v
+    
+    @field_validator('bonus')
+    @classmethod
+    def validate_bonus(cls, v: float) -> float:
+        if v < 0:
+            raise ValueError("Bonus must be positive")
+        return v
+    
+    @field_validator('allowanceTax')
+    @classmethod
+    def validate_allowance_tax(cls, v: float) -> float:
+        if v < 0:
+            raise ValueError("Allowance must be positive")
+        return v
+    
+    @field_validator('ot15')
+    @classmethod
+    def validate_ot15(cls, v: float) -> float:
+        if v < 0:
+            raise ValueError("OT 1.5x hours must be positive")
+        return v
+    
+    @field_validator('ot20')
+    @classmethod
+    def validate_ot20(cls, v: float) -> float:
+        if v < 0:
+            raise ValueError("OT 2.0x hours must be positive")
+        return v
+    
+    @field_validator('ot30')
+    @classmethod
+    def validate_ot30(cls, v: float) -> float:
+        if v < 0:
+            raise ValueError("OT 3.0x hours must be positive")
+        return v
+    
+    @field_validator('dependants')
+    @classmethod
+    def validate_dependants(cls, v: float) -> float:
+        if v < 0:
+            raise ValueError("Dependents must be positive")
+        return v
+    
+    @field_validator('advance')
+    @classmethod
+    def validate_advance(cls, v: float) -> float:
+        if v < 0:
+            raise ValueError("Advance payment must be positive")
+        return v
+
+
+class SalaryResult(BaseModel):
+    """Salary calculation result model"""
+    # Input fields
+    employeeNo: str
+    name: str
+    salary: float
+    bonus: float
+    allowanceTax: float
+    ot15: float
+    ot20: float
+    ot30: float
+    dependants: float
+    advance: float
+    
+    # Calculated fields
+    augSalary: float
+    overtimePayPIT: float
+    totalSalary: float
+    personalRelief: float
+    dependentRelief: float
+    assessableIncome: float
+    personalIncomeTax: float
+    employeeInsurance: float
+    unionFee: float
+    overtimePayNonPIT: float
+    hesoCoeff: float
+    totalOTHours: float
+    totalNetIncome: float
+    
+    # Timestamps (stored as ISO string for JSON compatibility)
+    calculatedAt: str
+
+
+class InsertEmployee(BaseModel):
+    """Schema for inserting employees (excludes id field)"""
+    employeeNo: str
+    name: str
+    augSalary: float  # "Aug's Salary" field
+    totalOTHours: float  # Total overtime hours
+    totalNetIncome: float  # Total net income
+    salary: float
+    bonus: float
+    allowanceTax: float
+    ot15: float
+    ot20: float
+    ot30: float
+    dependants: float
+    advance: float
+    overtimePayPIT: float
+    totalSalary: float
+    personalRelief: float
+    dependentRelief: float
+    assessableIncome: float
+    personalIncomeTax: float
+    employeeInsurance: float
+    unionFee: float
+    overtimePayNonPIT: float
+    calculatedAt: str
+
+
+class SelectEmployee(BaseModel):
+    """Schema for selecting employees (includes id field)"""
+    id: str
+    employeeNo: str
+    name: str
+    augSalary: float  # "Aug's Salary" field
+    totalOTHours: float  # Total overtime hours
+    totalNetIncome: float  # Total net income
+    salary: float
+    bonus: float
+    allowanceTax: float
+    ot15: float
+    ot20: float
+    ot30: float
+    dependants: float
+    advance: float
+    overtimePayPIT: float
+    totalSalary: float
+    personalRelief: float
+    dependentRelief: float
+    assessableIncome: float
+    personalIncomeTax: float
+    employeeInsurance: float
+    unionFee: float
+    overtimePayNonPIT: float
+    calculatedAt: str
+
+
+class EmployeeUpdate(BaseModel):
+    """Schema for updating employees (all fields optional for PATCH operations)"""
+    employeeNo: Optional[str] = None
+    name: Optional[str] = None
+    augSalary: Optional[float] = None
+    totalOTHours: Optional[float] = None
+    totalNetIncome: Optional[float] = None
+    salary: Optional[float] = None
+    bonus: Optional[float] = None
+    allowanceTax: Optional[float] = None
+    ot15: Optional[float] = None
+    ot20: Optional[float] = None
+    ot30: Optional[float] = None
+    dependants: Optional[float] = None
+    advance: Optional[float] = None
+    overtimePayPIT: Optional[float] = None
+    totalSalary: Optional[float] = None
+    personalRelief: Optional[float] = None
+    dependentRelief: Optional[float] = None
+    assessableIncome: Optional[float] = None
+    personalIncomeTax: Optional[float] = None
+    employeeInsurance: Optional[float] = None
+    unionFee: Optional[float] = None
+    overtimePayNonPIT: Optional[float] = None
+    calculatedAt: Optional[str] = None
+
+
+class TaxBracket(BaseModel):
+    """Tax bracket model for reference"""
+    limit: float
+    rate: float
+    deduction: float

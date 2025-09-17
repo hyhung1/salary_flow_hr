@@ -97,7 +97,7 @@ export function SalaryResults({ result }: SalaryResultsProps) {
           </div>
 
           {/* Quick Stats Grid */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
             <div className="text-center p-4 bg-muted/50 rounded-lg">
               <div className="text-lg text-primary mb-2">💰</div>
               <p className="text-sm text-muted-foreground">Total Salary</p>
@@ -127,6 +127,14 @@ export function SalaryResults({ result }: SalaryResultsProps) {
               <p className="text-sm text-muted-foreground">OT Hours</p>
               <p className="text-lg font-semibold text-foreground" data-testid="text-ot-hours">
                 {result.totalOTHours}
+              </p>
+            </div>
+
+            <div className="text-center p-4 bg-muted/50 rounded-lg">
+              <div className="text-lg text-orange-500 mb-2">📊</div>
+              <p className="text-sm text-muted-foreground">He so</p>
+              <p className="text-lg font-semibold text-foreground" data-testid="text-he-so">
+                {result.hesoCoeff.toFixed(1)}
               </p>
             </div>
           </div>

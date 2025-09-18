@@ -61,10 +61,11 @@ export const salaryResultSchema = z.object({
   dependentRelief: z.number(),
   assessableIncome: z.number(),
   personalIncomeTax: z.number(),
+  companyInsurance: z.number(),
   employeeInsurance: z.number(),
   unionFee: z.number(),
   overtimePayNonPIT: z.number(),
-  hesoCoeff: z.number(),
+  heSo: z.number(),
   totalOTHours: z.number(),
   totalNetIncome: z.number(),
   
@@ -98,9 +99,11 @@ export const employees = pgTable("employees", {
   dependentRelief: real("dependent_relief").notNull(),
   assessableIncome: real("assessable_income").notNull(),
   personalIncomeTax: real("personal_income_tax").notNull(),
+  companyInsurance: real("company_insurance").notNull(),
   employeeInsurance: real("employee_insurance").notNull(),
   unionFee: real("union_fee").notNull(),
   overtimePayNonPIT: real("overtime_pay_non_pit").notNull(),
+  heSo: real("he_so").notNull(),
   calculatedAt: timestamp("calculated_at", { mode: "string" }).notNull(),
 });
 

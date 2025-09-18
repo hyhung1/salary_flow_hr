@@ -27,9 +27,27 @@ def export_employees_to_excel(employees: List[SelectEmployee]) -> bytes:
     # Start writing data from row 2 (row 1 has headers)
     start_row = 2
     
-    # Check if template has existing data rows we need to preserve formatting from
-    template_has_data = worksheet.max_row > 1
+    # Save formatting from row 2 if it exists (use as template for all data rows)
+    row_format_template = {}
+    if worksheet.max_row >= 2:
+        for col in range(1, 27):
+            cell = worksheet.cell(row=2, column=col)
+            row_format_template[col] = {
+                'number_format': cell.number_format,
+                'font': cell.font.copy() if cell.font else None,
+                'alignment': cell.alignment.copy() if cell.alignment else None,
+                'border': cell.border.copy() if cell.border else None,
+                'fill': cell.fill.copy() if cell.fill else None
+            }
     
+    # Clear all existing data rows (keep header)
+    # This ensures we don't have leftover data from the template
+    if worksheet.max_row > 1:
+        for row_to_clear in range(2, worksheet.max_row + 1):
+            for col in range(1, 27):
+                worksheet.cell(row=row_to_clear, column=col).value = None
+    
+    # Now write the new data
     for idx, emp in enumerate(employees, 1):
         row = start_row + idx - 1
         
@@ -38,20 +56,6 @@ def export_employees_to_excel(employees: List[SelectEmployee]) -> bytes:
         
         # Calculate total OT hours
         total_ot_hours = (emp.ot15 or 0) + (emp.ot20 or 0) + (emp.ot30 or 0)
-        
-        # For rows that might already exist in template, preserve formatting
-        # by storing it before writing values
-        existing_formats = {}
-        if template_has_data and row <= worksheet.max_row:
-            for col in range(1, 27):
-                cell = worksheet.cell(row=row, column=col)
-                existing_formats[col] = {
-                    'number_format': cell.number_format,
-                    'font': cell.font.copy() if cell.font else None,
-                    'alignment': cell.alignment.copy() if cell.alignment else None,
-                    'border': cell.border.copy() if cell.border else None,
-                    'fill': cell.fill.copy() if cell.fill else None
-                }
         
         # Fill in the data - just values, no formatting changes
         worksheet.cell(row=row, column=1).value = idx  # STT
@@ -81,11 +85,11 @@ def export_employees_to_excel(employees: List[SelectEmployee]) -> bytes:
         worksheet.cell(row=row, column=25).value = emp.ot30  # OT( 3.0%)
         worksheet.cell(row=row, column=26).value = total_ot_hours  # Total OT hours
         
-        # If this row had existing formatting, restore it
-        if existing_formats:
+        # Apply the saved formatting from template row 2 to all data rows
+        if row_format_template:
             for col in range(1, 27):
                 cell = worksheet.cell(row=row, column=col)
-                fmt = existing_formats[col]
+                fmt = row_format_template[col]
                 if fmt['number_format']:
                     cell.number_format = fmt['number_format']
                 if fmt['font']:
@@ -96,24 +100,6 @@ def export_employees_to_excel(employees: List[SelectEmployee]) -> bytes:
                     cell.border = fmt['border']
                 if fmt['fill']:
                     cell.fill = fmt['fill']
-        # For new rows beyond template, copy formatting from row 2
-        elif template_has_data and row > worksheet.max_row:
-            template_row = 2
-            for col in range(1, 27):
-                template_cell = worksheet.cell(row=template_row, column=col)
-                target_cell = worksheet.cell(row=row, column=col)
-                
-                # Copy formatting
-                if template_cell.number_format:
-                    target_cell.number_format = template_cell.number_format
-                if template_cell.font:
-                    target_cell.font = template_cell.font.copy()
-                if template_cell.alignment:
-                    target_cell.alignment = template_cell.alignment.copy()
-                if template_cell.border:
-                    target_cell.border = template_cell.border.copy()
-                if template_cell.fill:
-                    target_cell.fill = template_cell.fill.copy()
     
     # Save to bytes
     output = io.BytesIO()

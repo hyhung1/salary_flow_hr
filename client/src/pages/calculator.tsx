@@ -5,7 +5,6 @@ import { EmployeeTable } from "@/components/employee-table";
 import { SalaryResult, SelectEmployee } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Calculator, Download } from "lucide-react";
-import VivnLogo from "../assets/vivn-logo.png";
 
 export default function SalaryCalculator() {
   const [currentResult, setCurrentResult] = useState<SalaryResult | null>(null);
@@ -31,7 +30,7 @@ export default function SalaryCalculator() {
         <div className="max-w-[125rem] mx-auto px-4 sm:px-6 lg:px-12">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center space-x-3">
-              <img src={VivnLogo} alt="VIVN Logo" className="h-12 w-12 object-contain" />
+              <img src="/src/assets/vivn-logo.png" alt="VIVN Logo" className="h-12 w-12 object-contain" />
               <div>
                 <h1 className="text-xl font-semibold text-foreground">
                   VIVN Salary Calculator

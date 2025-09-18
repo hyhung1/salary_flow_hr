@@ -58,6 +58,10 @@ def export_employees_to_excel(employees: List[SelectEmployee]) -> bytes:
         # Formula: ot15 + ot20 + ot30 + he_so
         total_ot_hours = (emp.ot15 or 0) + (emp.ot20 or 0) + (emp.ot30 or 0) + he_so
         
+        # Calculate thu nhập ko tính thuế (PIT) - non-taxable income
+        # Formula: personalRelief + dependentRelief + employeeInsurance
+        pit_non_taxable_income = emp.personalRelief + emp.dependentRelief + emp.employeeInsurance
+        
         # Fill in the data - just values, no formatting changes
         worksheet.cell(row=row, column=1).value = idx  # STT
         worksheet.cell(row=row, column=2).value = emp.employeeNo  # No.
@@ -72,7 +76,7 @@ def export_employees_to_excel(employees: List[SelectEmployee]) -> bytes:
         worksheet.cell(row=row, column=11).value = emp.personalRelief  # Personal relief
         worksheet.cell(row=row, column=12).value = emp.dependentRelief  # Dependent relief
         worksheet.cell(row=row, column=13).value = emp.assessableIncome  # Assessable income
-        worksheet.cell(row=row, column=14).value = 0  # thu nhập ko tính thuế (PIT) - not in our model
+        worksheet.cell(row=row, column=14).value = pit_non_taxable_income  # thu nhập ko tính thuế (PIT)
         worksheet.cell(row=row, column=15).value = emp.personalIncomeTax  # Personal Income tax
         worksheet.cell(row=row, column=16).value = emp.companyInsurance  # Insurance - Company's pay
         worksheet.cell(row=row, column=17).value = emp.employeeInsurance  # Insurance - Employee's pay

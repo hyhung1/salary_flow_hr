@@ -403,6 +403,90 @@ async def update_employee(employee_id: str, update_data: EmployeeUpdate):
         )
 
 
+@router.patch("/employees/bulk-update")
+async def bulk_update_employees(bulk_data: dict):
+    """
+    Update a specific field for all employees.
+    
+    Args:
+        bulk_data: Dictionary containing 'field' and 'value' to update
+        
+    Returns:
+        Success status with count of updated employees
+        
+    Raises:
+        HTTPException: If invalid field or update fails
+    """
+    try:
+        field = bulk_data.get('field')
+        value = bulk_data.get('value')
+        
+        if not field or value is None:
+            raise HTTPException(
+                status_code=400,
+                detail={"message": "Missing field or value in request"}
+            )
+        
+        # Allowed fields for bulk update
+        allowed_fields = ['bonus', 'personalRelief', 'dependentRelief', 'allowanceTax']
+        if field not in allowed_fields:
+            raise HTTPException(
+                status_code=400,
+                detail={"message": f"Field '{field}' is not allowed for bulk update"}
+            )
+        
+        # Get all employees
+        employees = storage.getEmployees()
+        updated_count = 0
+        
+        # Update each employee with the new field value
+        for employee in employees:
+            # Create update data with just the field to update
+            update_data = EmployeeUpdate(**{field: value})
+            
+            # Recalculate the employee's salary with the new value
+            # Get existing employee data and update the field
+            employee_dict = employee.model_dump()
+            employee_dict[field] = value
+            
+            # Create calculation input from updated data
+            calc_input = SalaryInput(
+                employeeNo=employee.employeeNo,
+                name=employee.name,
+                salary=employee.salary,
+                bonus=employee_dict.get('bonus', employee.bonus),
+                allowanceTax=employee_dict.get('allowanceTax', employee.allowanceTax),
+                ot15=employee.ot15,
+                ot20=employee.ot20,
+                ot30=employee.ot30,
+                dependants=employee.dependants,
+                advance=employee.advance,
+                personalRelief=employee_dict.get('personalRelief', employee.personalRelief),
+                dependentRelief=employee_dict.get('dependentRelief', employee.dependentRelief)
+            )
+            
+            # Calculate the new result
+            result = calculate_salary(calc_input)
+            
+            # Update employee with full recalculated data
+            storage.updateEmployee(employee.id, result)
+            updated_count += 1
+        
+        return {
+            "success": True,
+            "message": f"Successfully updated {field} for {updated_count} employees",
+            "updatedCount": updated_count
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail={"message": f"Failed to bulk update employees: {str(e)}"}
+        )
+
+
 @router.delete("/employees/{employee_id}", status_code=204)
 async def delete_employee(employee_id: str):
     """

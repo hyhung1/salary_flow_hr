@@ -54,8 +54,9 @@ def export_employees_to_excel(employees: List[SelectEmployee]) -> bytes:
         # Calculate He so: OT15*0.5 + OT20 + OT30*2
         he_so = (emp.ot15 or 0) * 0.5 + (emp.ot20 or 0) + (emp.ot30 or 0) * 2
         
-        # Calculate total OT hours
-        total_ot_hours = (emp.ot15 or 0) + (emp.ot20 or 0) + (emp.ot30 or 0)
+        # Calculate total OT hours (must include he_so as per backend calculator)
+        # Formula: ot15 + ot20 + ot30 + he_so
+        total_ot_hours = (emp.ot15 or 0) + (emp.ot20 or 0) + (emp.ot30 or 0) + he_so
         
         # Fill in the data - just values, no formatting changes
         worksheet.cell(row=row, column=1).value = idx  # STT

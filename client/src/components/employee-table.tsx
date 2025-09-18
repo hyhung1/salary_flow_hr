@@ -283,25 +283,37 @@ export function EmployeeTable({ onAddEmployee, currentCalculation, onSelectEmplo
     }
   };
 
-  // Excel export function (exports to JSON format)
+  // Excel export function (exports to actual Excel file)
   const handleExportExcel = async () => {
     try {
-      const response = await fetch('/api/employees/export-json');
-      const result = await response.json();
+      const response = await fetch('/api/employees/export-excel');
       
-      if (!response.ok || !result.success) {
-        throw new Error(result.message || 'Failed to export data');
+      if (!response.ok) {
+        if (response.status === 404) {
+          throw new Error('No employees to export');
+        }
+        throw new Error('Failed to export data');
       }
       
-      // Create a blob and download the JSON file
-      const jsonString = JSON.stringify(result.data, null, 2);
-      const blob = new Blob([jsonString], { type: 'application/json' });
-      const url = window.URL.createObjectURL(blob);
+      // Get the blob from the response
+      const blob = await response.blob();
       
       // Create a download link and trigger it
+      const url = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = result.filename || 'salary_export.json';
+      
+      // Extract filename from Content-Disposition header or use default
+      const contentDisposition = response.headers.get('Content-Disposition');
+      let filename = 'salary_export.xlsx';
+      if (contentDisposition) {
+        const match = contentDisposition.match(/filename=(.+)/);
+        if (match && match[1]) {
+          filename = match[1].replace(/"/g, '');
+        }
+      }
+      
+      link.download = filename;
       document.body.appendChild(link);
       link.click();
       
@@ -309,9 +321,12 @@ export function EmployeeTable({ onAddEmployee, currentCalculation, onSelectEmplo
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
       
+      // Get employee count for toast message
+      const employeeCount = employees.length;
+      
       toast({
         title: "Export Successful",
-        description: `Exported ${result.data.length} employees to ${result.filename}`,
+        description: `Exported ${employeeCount} employees to ${filename}`,
       });
     } catch (error) {
       toast({

@@ -429,14 +429,14 @@ export function SalaryForm({ onCalculationChange, selectedEmployee }: SalaryForm
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className="h-6 w-6"
+                    className="h-7 w-7"
                     onClick={() => {
                       const value = form.watch("personalRelief") || 11000000;
                       bulkUpdateField.mutate({ field: "personalRelief", value });
                     }}
                     title="Apply to all employees"
                   >
-                    <img src="/src/assets/apply-all-icon.png" alt="Apply to all" className="h-3 w-3" />
+                    <img src="/src/assets/apply-all-icon.png" alt="Apply to all" className="h-4 w-4" />
                   </Button>
                 </div>
                 <Input
@@ -471,7 +471,7 @@ export function SalaryForm({ onCalculationChange, selectedEmployee }: SalaryForm
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className="h-6 w-6"
+                    className="h-7 w-7"
                     onClick={() => {
                       const value = form.watch("dependentRelief") !== undefined ? 
                         form.watch("dependentRelief") || 0 : 
@@ -480,7 +480,7 @@ export function SalaryForm({ onCalculationChange, selectedEmployee }: SalaryForm
                     }}
                     title="Apply to all employees"
                   >
-                    <img src="/src/assets/apply-all-icon.png" alt="Apply to all" className="h-3 w-3" />
+                    <img src="/src/assets/apply-all-icon.png" alt="Apply to all" className="h-4 w-4" />
                   </Button>
                 </div>
                 <Input
@@ -581,14 +581,14 @@ export function SalaryForm({ onCalculationChange, selectedEmployee }: SalaryForm
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className="h-6 w-6"
+                    className="h-7 w-7"
                     onClick={() => {
                       const value = form.watch("allowanceTax") || 0;
                       bulkUpdateField.mutate({ field: "allowanceTax", value });
                     }}
                     title="Apply to all employees"
                   >
-                    <img src="/src/assets/apply-all-icon.png" alt="Apply to all" className="h-3 w-3" />
+                    <img src="/src/assets/apply-all-icon.png" alt="Apply to all" className="h-4 w-4" />
                   </Button>
                 </div>
                 <Input

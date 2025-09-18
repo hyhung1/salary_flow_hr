@@ -36,5 +36,13 @@ export default defineConfig({
       strict: true,
       deny: ["**/.*"],
     },
+    proxy: {
+      // Proxy API requests to FastAPI backend
+      '/api': {
+        target: 'http://localhost:23000',
+        changeOrigin: true,
+        secure: false,
+      }
+    }
   },
 });

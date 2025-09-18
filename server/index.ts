@@ -1,5 +1,5 @@
 // This file launches both the FastAPI backend and Vite frontend
-// FastAPI serves the API endpoints on port 5000
+// FastAPI serves the API endpoints on port 23000
 // Vite serves the frontend on port 12000
 
 import { spawn } from 'child_process';
@@ -23,13 +23,13 @@ const vite = spawn('npx', ['vite', '--port', '12000', '--host', '0.0.0.0'], {
 
 // Wait a bit for Vite to start, then start FastAPI
 setTimeout(() => {
-  console.log('Starting FastAPI backend server on port 5000...');
+  console.log('Starting FastAPI backend server on port 23000...');
   const pythonScript = path.join(__dirname, '..', 'start_fastapi.py');
   const fastapi = spawn('python', [pythonScript], {
     stdio: 'inherit',
     env: { 
       ...process.env,
-      PORT: '5000'  // Run FastAPI on main port (Replit requires port 5000)
+      PORT: '23000'  // Run FastAPI on main port
     }
   });
 

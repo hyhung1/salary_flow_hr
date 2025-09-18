@@ -1,26 +1,16 @@
 import { QueryClient, QueryFunction } from "@tanstack/react-query";
 
-// Get the API base URL from environment variable
-// To use the Python/FastAPI backend, set VITE_API_BASE=http://localhost:8000
-// Default to empty string for same-origin requests (using Express backend)
-const API_BASE = import.meta.env.VITE_API_BASE || '';
-
 // Helper function to construct the full API URL
+// In development, Vite proxy handles /api/* requests
+// In production, requests go to same origin
 function getApiUrl(path: string): string {
   // If path is already a full URL, return as-is
   if (path.startsWith('http://') || path.startsWith('https://')) {
     return path;
   }
   
-  // If API_BASE is set, prepend it to the path
-  if (API_BASE) {
-    // Ensure proper URL joining (remove duplicate slashes)
-    const base = API_BASE.endsWith('/') ? API_BASE.slice(0, -1) : API_BASE;
-    const cleanPath = path.startsWith('/') ? path : '/' + path;
-    return base + cleanPath;
-  }
-  
-  // No API_BASE set, return path as-is (for same-origin requests)
+  // For API paths, just return the path as-is
+  // Vite proxy will handle /api/* requests in development
   return path;
 }
 
@@ -37,10 +27,26 @@ export async function apiRequest(
   data?: unknown | undefined,
 ): Promise<Response> {
   const fullUrl = getApiUrl(url);
+  
+  // Determine headers and body based on data type
+  let headers: Record<string, string> = {};
+  let body: string | FormData | undefined;
+  
+  if (data) {
+    if (data instanceof FormData) {
+      // For FormData, don't set Content-Type - browser will set it with boundary
+      body = data;
+    } else {
+      // For JSON data
+      headers["Content-Type"] = "application/json";
+      body = JSON.stringify(data);
+    }
+  }
+  
   const res = await fetch(fullUrl, {
     method,
-    headers: data ? { "Content-Type": "application/json" } : {},
-    body: data ? JSON.stringify(data) : undefined,
+    headers,
+    body,
     credentials: "include",
   });
 

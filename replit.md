@@ -46,7 +46,7 @@ Preferred communication style: Simple, everyday language.
 - **Validation**: Zod schemas for runtime type validation
 - **Storage**: In-memory storage with interface abstraction for future database integration
 - **Build System**: ESBuild for production builds with ES modules
-- **Port**: Runs on port 5000 by default
+- **Port**: Runs on port 23000 by default
 
 ### Data Storage Solutions
 - **Current**: In-memory storage using Map data structures for development

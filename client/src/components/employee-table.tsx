@@ -283,10 +283,8 @@ export function EmployeeTable({ onAddEmployee, currentCalculation, onSelectEmplo
     formData.append('file', file);
 
     try {
-      const response = await fetch('/api/employees/upload-excel', {
-        method: 'POST',
-        body: formData,
-      });
+      const response = await apiRequest('POST', '/api/employees/upload-excel', formData);
+      // Note: apiRequest throws for non-ok responses, so if we get here, it succeeded
 
       // Check if response has content before parsing JSON
       let result;
@@ -336,7 +334,7 @@ export function EmployeeTable({ onAddEmployee, currentCalculation, onSelectEmplo
   // Excel export function (exports to actual Excel file)
   const handleExportExcel = async () => {
     try {
-      const response = await fetch('/api/employees/export-excel');
+      const response = await apiRequest('GET', '/api/employees/export-excel');
       
       if (!response.ok) {
         if (response.status === 404) {

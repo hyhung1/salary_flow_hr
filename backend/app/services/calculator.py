@@ -70,10 +70,11 @@ def calculate_salary(input_data: SalaryInput) -> SalaryResult:
     overtime_pay_pit = js_floor((aug_salary / 22 / 8) * (ot15 + ot20 + ot30))
     total_salary = js_round(aug_salary + bonus + allowance_tax + overtime_pay_pit)
     dependent_relief = dependent_relief_rate * dependants
+    company_insurance = salary * 0.215  # Company pays 21.5%
     employee_insurance = salary * 0.105
     union_fee = min(salary * 0.005, 234_000)
-    heso_coeff = ot15 * 0.5 + ot20 + ot30 * 2
-    overtime_pay_non_pit = js_round((aug_salary / 22 / 8) * heso_coeff)
+    he_so = ot15 * 0.5 + ot20 + ot30 * 2  # He so coefficient
+    overtime_pay_non_pit = js_round((aug_salary / 22 / 8) * he_so)
     assessable_income = max(0, total_salary - (employee_insurance + personal_relief + dependent_relief))
     
     # Calculate progressive tax
@@ -90,8 +91,8 @@ def calculate_salary(input_data: SalaryInput) -> SalaryResult:
     
     # Correct formula: ot15 + ot20 + ot30 + ot15*0.5 + ot20 + ot30*2
     # Which equals: ot15*1.5 + ot20*2 + ot30*3
-    # Or using heso_coeff: ot15 + ot20 + ot30 + heso_coeff
-    total_ot_hours = ot15 + ot20 + ot30 + heso_coeff
+    # Or using he_so: ot15 + ot20 + ot30 + he_so
+    total_ot_hours = ot15 + ot20 + ot30 + he_so
     
     return SalaryResult(
         employeeNo=employee_no,
@@ -111,10 +112,11 @@ def calculate_salary(input_data: SalaryInput) -> SalaryResult:
         dependentRelief=dependent_relief,
         assessableIncome=assessable_income,
         personalIncomeTax=personal_income_tax,
+        companyInsurance=company_insurance,
         employeeInsurance=employee_insurance,
         unionFee=union_fee,
         overtimePayNonPIT=overtime_pay_non_pit,
-        hesoCoeff=heso_coeff,
+        heSo=he_so,
         totalOTHours=total_ot_hours,
         totalNetIncome=total_net_income,
         calculatedAt=datetime.utcnow().isoformat() + "Z",

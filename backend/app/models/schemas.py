@@ -153,10 +153,11 @@ class SalaryResult(BaseModel):
     dependentRelief: float
     assessableIncome: float
     personalIncomeTax: float
+    companyInsurance: float
     employeeInsurance: float
     unionFee: float
     overtimePayNonPIT: float
-    hesoCoeff: float
+    heSo: float
     totalOTHours: float
     totalNetIncome: float
     
@@ -185,9 +186,11 @@ class InsertEmployee(BaseModel):
     dependentRelief: float
     assessableIncome: float
     personalIncomeTax: float
+    companyInsurance: float
     employeeInsurance: float
     unionFee: float
     overtimePayNonPIT: float
+    heSo: float
     calculatedAt: str
 
 
@@ -213,9 +216,11 @@ class SelectEmployee(BaseModel):
     dependentRelief: float
     assessableIncome: float
     personalIncomeTax: float
+    companyInsurance: float
     employeeInsurance: float
     unionFee: float
     overtimePayNonPIT: float
+    heSo: float
     calculatedAt: str
 
 
@@ -240,9 +245,11 @@ class EmployeeUpdate(BaseModel):
     dependentRelief: Optional[float] = None
     assessableIncome: Optional[float] = None
     personalIncomeTax: Optional[float] = None
+    companyInsurance: Optional[float] = None
     employeeInsurance: Optional[float] = None
     unionFee: Optional[float] = None
     overtimePayNonPIT: Optional[float] = None
+    heSo: Optional[float] = None
     calculatedAt: Optional[str] = None
 
 

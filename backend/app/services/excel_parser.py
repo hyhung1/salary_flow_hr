@@ -59,7 +59,11 @@ def parse_excel_file(file_content: bytes) -> List[Dict[str, Any]]:
             "advance": float(safe_get(row, "Trừ Adv", "Advance", "Adv", "Advances", default=0) or 0),
             # Additional fields from Excel that should be extracted (as per abc.py)
             "personalRelief": float(safe_get(row, "Personal relief", "Personal \nrelief", default=11000000) or 0),
-            "dependentRelief": float(safe_get(row, "Dependent relief", "Dependent \nrelief", default=0) or 0)
+            "dependentRelief": float(safe_get(row, "Dependent relief", "Dependent \nrelief", default=0) or 0),
+            # New fields for company insurance and He so coefficient
+            "companyInsurance": float(safe_get(row, "Insurance contribution - Company's pay (21.5%)", 
+                                              "Company Insurance", "Company's Insurance", default=0) or 0),
+            "heSo": float(safe_get(row, "He so", "Heso", "He So", default=0) or 0)
         }
         
         # Add to list if we have at least a name

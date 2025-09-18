@@ -1,6 +1,6 @@
 // This file launches both the FastAPI backend and Vite frontend
 // FastAPI serves the API endpoints on port 5000
-// Vite serves the frontend on port 5173
+// Vite serves the frontend on port 12000
 
 import { spawn } from 'child_process';
 import * as path from 'path';
@@ -10,9 +10,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 console.log('Starting VIVN Salary Calculator...');
 
-// Start Vite dev server first on port 5173
-console.log('Starting Vite frontend server on port 5173...');
-const vite = spawn('npx', ['vite', '--port', '5173', '--host', '0.0.0.0'], {
+// Start Vite dev server first on port 12000
+console.log('Starting Vite frontend server on port 12000...');
+const vite = spawn('npx', ['vite', '--port', '12000', '--host', '0.0.0.0'], {
   stdio: 'inherit',
   cwd: path.join(__dirname, '..'),
   env: { 
@@ -29,7 +29,7 @@ setTimeout(() => {
     stdio: 'inherit',
     env: { 
       ...process.env,
-      PORT: '5000'  // Run FastAPI on main port
+      PORT: '5000'  // Run FastAPI on main port (Replit requires port 5000)
     }
   });
 

@@ -212,9 +212,9 @@ if is_development():
         CORSMiddleware,
         allow_origins=[
             "http://localhost:5000",
-            "http://localhost:5173",
+            "http://localhost:12000",
             "http://127.0.0.1:5000",
-            "http://127.0.0.1:5173",
+            "http://127.0.0.1:12000",
         ],
         allow_credentials=True,
         allow_methods=["*"],
@@ -306,7 +306,7 @@ else:
             raise HTTPException(status_code=404, detail="Not found")
         
         # Proxy to Vite dev server
-        vite_url = f"http://localhost:5173/{full_path}"
+        vite_url = f"http://localhost:12000/{full_path}"
         
         try:
             async with httpx.AsyncClient() as client:
@@ -327,7 +327,7 @@ else:
         except httpx.ConnectError:
             # If Vite is not running, serve a simple message
             return Response(
-                content="<h1>Frontend server is not running</h1><p>Please ensure Vite dev server is running on port 5173</p>",
+                content="<h1>Frontend server is not running</h1><p>Please ensure Vite dev server is running on port 12000</p>",
                 status_code=503,
                 media_type="text/html"
             )

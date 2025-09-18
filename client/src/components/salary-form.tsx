@@ -521,7 +521,7 @@ export function SalaryForm({ onCalculationChange, selectedEmployee }: SalaryForm
           {/* Overtime Hours */}
           <div className="space-y-4">
             <h3 className="font-medium text-card-foreground border-l-4 border-primary pl-3">
-              Overtime Hours
+              Overtime Information
             </h3>
             
             {/* First row: OT15, OT20, OT30, Allowance tính */}

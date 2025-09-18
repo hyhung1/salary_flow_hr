@@ -18,6 +18,7 @@ from ..models.schemas import (
 )
 from ..services.calculator import calculate_salary
 from ..services.excel_parser import parse_excel_file
+from ..services.excel_exporter import export_employees_to_excel
 from ..storage.mem import storage
 
 # Create router with /api prefix
@@ -209,6 +210,56 @@ async def create_employee(employee_data: InsertEmployee):
         raise HTTPException(
             status_code=500,
             detail={"message": "Failed to create employee", "errors": [str(e)]}
+        )
+
+
+@router.get("/employees/export-excel")
+async def export_employees_excel():
+    """
+    Export all employees as Excel file in the Vietnamese salary format.
+    
+    Returns:
+        Excel file with all employee data formatted for Vietnamese salary calculations
+    """
+    from datetime import datetime
+    
+    try:
+        # Get all employees from storage
+        employees = storage.getEmployees()
+        
+        if not employees:
+            raise HTTPException(
+                status_code=404,
+                detail={"message": "No employees to export"}
+            )
+        
+        # Generate Excel file
+        excel_content = export_employees_to_excel(employees)
+        
+        # Create filename with timestamp
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        filename = f"salary_export_{timestamp}.xlsx"
+        
+        # Also save to exports folder for backup
+        filepath = f"exports/{filename}"
+        with open(filepath, "wb") as f:
+            f.write(excel_content)
+        
+        # Return Excel file as streaming response
+        return StreamingResponse(
+            io.BytesIO(excel_content),
+            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            headers={
+                "Content-Disposition": f"attachment; filename={filename}"
+            }
+        )
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail={"message": f"Failed to export employees to Excel: {str(e)}"}
         )
 
 

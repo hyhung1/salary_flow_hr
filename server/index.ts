@@ -16,8 +16,8 @@ const vite = spawn('npx', ['vite', '--port', '5173', '--host', '0.0.0.0'], {
   stdio: 'inherit',
   cwd: path.join(__dirname, '..'),
   env: { 
-    ...process.env,
-    VITE_API_BASE: 'http://localhost:5000'
+    ...process.env
+    // Don't set VITE_API_BASE - let it default to empty string for same-origin requests
   }
 });
 

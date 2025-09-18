@@ -10,25 +10,26 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 console.log('Starting VIVN Salary Calculator...');
 
-// Start Vite dev server first on port 5173
-console.log('Starting Vite frontend server on port 5173...');
-const vite = spawn('npx', ['vite', '--port', '5173', '--host', '0.0.0.0'], {
+// Start Vite dev server first on port 12000
+console.log('Starting Vite frontend server on port 12000...');
+const vite = spawn('npx', ['vite', '--port', '12000', '--host', '0.0.0.0'], {
   stdio: 'inherit',
   cwd: path.join(__dirname, '..'),
   env: { 
     ...process.env,
+    VITE_API_BASE: 'http://localhost:23000'
   }
 });
 
 // Wait a bit for Vite to start, then start FastAPI
 setTimeout(() => {
-  console.log('Starting FastAPI backend server on port 5000...');
+  console.log('Starting FastAPI backend server on port 23000...');
   const pythonScript = path.join(__dirname, '..', 'start_fastapi.py');
   const fastapi = spawn('python', [pythonScript], {
     stdio: 'inherit',
     env: { 
       ...process.env,
-      PORT: '5000'  // Run FastAPI on main port
+      PORT: '23000'  // Run FastAPI on main port
     }
   });
 

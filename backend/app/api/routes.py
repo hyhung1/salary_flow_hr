@@ -212,6 +212,81 @@ async def create_employee(employee_data: InsertEmployee):
         )
 
 
+@router.get("/employees/export-json")
+async def export_employees_json():
+    """
+    Export all employees as JSON in the specific Vietnamese salary format.
+    
+    Returns:
+        JSON file with all employee data formatted for Vietnamese salary calculations
+    """
+    import json
+    from datetime import datetime
+    
+    try:
+        # Get all employees from storage
+        employees = storage.getEmployees()
+        
+        if not employees:
+            return {
+                "success": False,
+                "message": "No employees to export",
+                "data": []
+            }
+        
+        # Format each employee in the Vietnamese salary format
+        formatted_employees = []
+        for emp in employees:
+            formatted_emp = {
+                "No.": emp.employeeNo,
+                "Name": emp.name,
+                "Salary": emp.salary,
+                "Aug's salary": emp.augSalary,
+                "Bonus": emp.bonus,
+                "Allowance tính thuế": emp.allowanceTax,
+                "Over time Pay PIT": emp.overtimePayPIT,
+                "Total Salary": emp.totalSalary,
+                "Dependants": emp.dependants,
+                "Personal relief": emp.personalRelief,
+                "Dependent relief": emp.dependentRelief,
+                "Assessable income": emp.assessableIncome,
+                "thu nhập ko tính thuế (PIT)": 0,  # This field is not in our model
+                "Personal Income tax": emp.personalIncomeTax,
+                "Insurance contribution - Employee' s pay (10,5%)": emp.employeeInsurance,
+                "Đoàn phí": emp.unionFee,
+                "Over time none pay PIT": emp.overtimePayNonPIT,
+                "Trừ Adv": emp.advance,
+                "Total Net Income": emp.totalNetIncome,
+                "OT ( 1.5 % )": emp.ot15,
+                "OT( 2.0%)": emp.ot20,
+                "OT( 3.0%)": emp.ot30,
+                "Total OT hours": emp.totalOTHours
+            }
+            formatted_employees.append(formatted_emp)
+        
+        # Save to file in exports folder
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        filename = f"salary_export_{timestamp}.json"
+        filepath = f"exports/{filename}"
+        
+        with open(filepath, "w", encoding="utf-8") as f:
+            json.dump(formatted_employees, f, ensure_ascii=False, indent=2)
+        
+        # Also return the JSON data for download
+        return {
+            "success": True,
+            "message": f"Exported {len(employees)} employees",
+            "filename": filename,
+            "data": formatted_employees
+        }
+        
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail={"message": f"Failed to export employees: {str(e)}"}
+        )
+
+
 @router.get("/employees/{employee_id}", response_model=SelectEmployee)
 async def get_employee(employee_id: str):
     """
@@ -392,3 +467,5 @@ async def upload_excel_file(file: UploadFile = File(...)):
             status_code=500,
             detail={"message": f"Failed to process Excel file: {str(e)}"}
         )
+
+

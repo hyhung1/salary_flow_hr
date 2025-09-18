@@ -283,13 +283,43 @@ export function EmployeeTable({ onAddEmployee, currentCalculation, onSelectEmplo
     }
   };
 
-  // Excel export function
-  const handleExportExcel = () => {
-    // TODO: Implement Excel export functionality
-    toast({
-      title: "Export Excel",
-      description: "Excel export functionality will be implemented soon",
-    });
+  // Excel export function (exports to JSON format)
+  const handleExportExcel = async () => {
+    try {
+      const response = await fetch('/api/employees/export-json');
+      const result = await response.json();
+      
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || 'Failed to export data');
+      }
+      
+      // Create a blob and download the JSON file
+      const jsonString = JSON.stringify(result.data, null, 2);
+      const blob = new Blob([jsonString], { type: 'application/json' });
+      const url = window.URL.createObjectURL(blob);
+      
+      // Create a download link and trigger it
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = result.filename || 'salary_export.json';
+      document.body.appendChild(link);
+      link.click();
+      
+      // Clean up
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      
+      toast({
+        title: "Export Successful",
+        description: `Exported ${result.data.length} employees to ${result.filename}`,
+      });
+    } catch (error) {
+      toast({
+        title: "Export Failed",
+        description: error instanceof Error ? error.message : "Failed to export data",
+        variant: "destructive",
+      });
+    }
   };
 
   const formatCurrency = (value: number) => {

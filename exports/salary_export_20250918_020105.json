@@ -1,0 +1,27 @@
+[
+  {
+    "No.": "VIVN-0001",
+    "Name": "Nguyễn Văn A",
+    "Salary": 10000000.0,
+    "Aug's salary": 9523810.0,
+    "Bonus": 500000.0,
+    "Allowance tính thuế": 200000.0,
+    "Over time Pay PIT": 919913.0,
+    "Total Salary": 11143723.0,
+    "Dependants": 1.0,
+    "Personal relief": 11000000.0,
+    "Dependent relief": 4400000.0,
+    "Assessable income": 0.0,
+    "thu nhập ko tính thuế (PIT)": 0,
+    "Personal Income tax": 0.0,
+    "Insurance contribution - Employee' s pay (10,5%)": 1050000.0,
+    "Đoàn phí": 50000.0,
+    "Over time none pay PIT": 757576.0,
+    "Trừ Adv": 0.0,
+    "Total Net Income": 10801299.0,
+    "OT ( 1.5 % )": 10.0,
+    "OT( 2.0%)": 5.0,
+    "OT( 3.0%)": 2.0,
+    "Total OT hours": 31.0
+  }
+]

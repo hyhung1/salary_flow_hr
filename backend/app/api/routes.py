@@ -363,46 +363,6 @@ async def get_employee(employee_id: str):
     return employee
 
 
-@router.patch("/employees/{employee_id}", response_model=SelectEmployee)
-async def update_employee(employee_id: str, update_data: EmployeeUpdate):
-    """
-    Update employee with partial data (PATCH operation).
-    
-    Args:
-        employee_id: The employee ID to update
-        update_data: Partial employee data to update
-        
-    Returns:
-        Updated employee data
-        
-    Raises:
-        HTTPException: If employee not found or validation fails
-    """
-    try:
-        updated_employee = storage.updateEmployee(employee_id, update_data)
-        if not updated_employee:
-            raise HTTPException(
-                status_code=404,
-                detail={"message": "Employee not found"}
-            )
-        return updated_employee
-    except ValueError as e:
-        raise HTTPException(
-            status_code=400,
-            detail={"message": "Invalid employee data", "errors": [str(e)]}
-        )
-    except Exception as e:
-        if "not found" in str(e).lower():
-            raise HTTPException(
-                status_code=404,
-                detail={"message": "Employee not found"}
-            )
-        raise HTTPException(
-            status_code=500,
-            detail={"message": "Failed to update employee", "errors": [str(e)]}
-        )
-
-
 @router.patch("/employees/bulk-update")
 async def bulk_update_employees(bulk_data: dict):
     """
@@ -484,6 +444,46 @@ async def bulk_update_employees(bulk_data: dict):
         raise HTTPException(
             status_code=500,
             detail={"message": f"Failed to bulk update employees: {str(e)}"}
+        )
+
+
+@router.patch("/employees/{employee_id}", response_model=SelectEmployee)
+async def update_employee(employee_id: str, update_data: EmployeeUpdate):
+    """
+    Update employee with partial data (PATCH operation).
+    
+    Args:
+        employee_id: The employee ID to update
+        update_data: Partial employee data to update
+        
+    Returns:
+        Updated employee data
+        
+    Raises:
+        HTTPException: If employee not found or validation fails
+    """
+    try:
+        updated_employee = storage.updateEmployee(employee_id, update_data)
+        if not updated_employee:
+            raise HTTPException(
+                status_code=404,
+                detail={"message": "Employee not found"}
+            )
+        return updated_employee
+    except ValueError as e:
+        raise HTTPException(
+            status_code=400,
+            detail={"message": "Invalid employee data", "errors": [str(e)]}
+        )
+    except Exception as e:
+        if "not found" in str(e).lower():
+            raise HTTPException(
+                status_code=404,
+                detail={"message": "Employee not found"}
+            )
+        raise HTTPException(
+            status_code=500,
+            detail={"message": "Failed to update employee", "errors": [str(e)]}
         )
 
 

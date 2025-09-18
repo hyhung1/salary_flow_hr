@@ -17,19 +17,19 @@ const vite = spawn('npx', ['vite', '--port', '5173', '--host', '0.0.0.0'], {
   cwd: path.join(__dirname, '..'),
   env: { 
     ...process.env,
-    VITE_API_BASE: 'http://localhost:23000'
+    VITE_API_BASE: 'http://localhost:5000'
   }
 });
 
 // Wait a bit for Vite to start, then start FastAPI
 setTimeout(() => {
-  console.log('Starting FastAPI backend server on port 23000...');
+  console.log('Starting FastAPI backend server on port 5000...');
   const pythonScript = path.join(__dirname, '..', 'start_fastapi.py');
   const fastapi = spawn('python', [pythonScript], {
     stdio: 'inherit',
     env: { 
       ...process.env,
-      PORT: '23000'  // Run FastAPI on main port
+      PORT: '5000'  // Run FastAPI on main port
     }
   });
 

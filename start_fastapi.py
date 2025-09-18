@@ -9,11 +9,15 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 if __name__ == "__main__":
-    # Run the FastAPI app on port 5000 (replacing Express)
+    # Get port from environment variable, default to 5000
+    port = int(os.getenv("PORT", "5000"))
+    print(f"Starting FastAPI server on port {port}")
+    
+    # Run the FastAPI app
     uvicorn.run(
         "backend.app.main:app",
         host="0.0.0.0",
-        port=5000,
+        port=port,
         reload=True,
         log_level="info"
     )

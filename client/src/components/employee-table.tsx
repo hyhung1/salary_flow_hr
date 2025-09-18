@@ -288,7 +288,17 @@ export function EmployeeTable({ onAddEmployee, currentCalculation, onSelectEmplo
         body: formData,
       });
 
-      const result = await response.json();
+      // Check if response has content before parsing JSON
+      let result;
+      const contentLength = response.headers.get('content-length');
+      const contentType = response.headers.get('content-type');
+      
+      if (contentLength && contentLength !== '0' && contentType?.includes('application/json')) {
+        result = await response.json();
+      } else {
+        // Empty response or non-JSON response
+        result = { success: !response.ok, message: response.statusText };
+      }
 
       if (!response.ok) {
         throw new Error(result.detail?.message || 'Upload failed');

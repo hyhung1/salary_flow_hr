@@ -11,7 +11,6 @@ import { formatNumber, formatNumberWithVND, parseFormattedNumber } from "@/lib/s
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import ApplyAllIcon from "../assets/apply-all-icon.png";
 
 interface SalaryFormProps {
   onCalculationChange?: (result: any) => void;
@@ -368,7 +367,7 @@ export function SalaryForm({ onCalculationChange, selectedEmployee }: SalaryForm
                     }}
                     title="Apply to all employees"
                   >
-                    <img src={ApplyAllIcon} alt="Apply to all" className="h-4 w-4" />
+                    <img src="/src/assets/apply-all-icon.png" alt="Apply to all" className="h-4 w-4" />
                   </Button>
                 </div>
                 <Input
@@ -437,7 +436,7 @@ export function SalaryForm({ onCalculationChange, selectedEmployee }: SalaryForm
                     }}
                     title="Apply to all employees"
                   >
-                    <img src={ApplyAllIcon} alt="Apply to all" className="h-3 w-3" />
+                    <img src="/src/assets/apply-all-icon.png" alt="Apply to all" className="h-3 w-3" />
                   </Button>
                 </div>
                 <Input
@@ -481,7 +480,7 @@ export function SalaryForm({ onCalculationChange, selectedEmployee }: SalaryForm
                     }}
                     title="Apply to all employees"
                   >
-                    <img src={ApplyAllIcon} alt="Apply to all" className="h-3 w-3" />
+                    <img src="/src/assets/apply-all-icon.png" alt="Apply to all" className="h-3 w-3" />
                   </Button>
                 </div>
                 <Input
@@ -589,7 +588,7 @@ export function SalaryForm({ onCalculationChange, selectedEmployee }: SalaryForm
                     }}
                     title="Apply to all employees"
                   >
-                    <img src={ApplyAllIcon} alt="Apply to all" className="h-3 w-3" />
+                    <img src="/src/assets/apply-all-icon.png" alt="Apply to all" className="h-3 w-3" />
                   </Button>
                 </div>
                 <Input

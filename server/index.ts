@@ -10,9 +10,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 console.log('Starting VIVN Salary Calculator...');
 
-// Start Vite dev server first on port 12000
-console.log('Starting Vite frontend server on port 12000...');
-const vite = spawn('npx', ['vite', '--port', '12000', '--host', '0.0.0.0'], {
+// Start Vite dev server first on port 5173
+console.log('Starting Vite frontend server on port 5173...');
+const vite = spawn('npx', ['vite', '--port', '5173', '--host', '0.0.0.0'], {
   stdio: 'inherit',
   cwd: path.join(__dirname, '..'),
   env: { 

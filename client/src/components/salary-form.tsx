@@ -4,9 +4,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Edit } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Edit, Copy } from "lucide-react";
 import { salaryInputSchema, type SalaryInput, type SelectEmployee } from "@shared/schema";
 import { formatNumber, formatNumberWithVND, parseFormattedNumber } from "@/lib/salary-calculator";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 interface SalaryFormProps {
   onCalculationChange?: (result: any) => void;
@@ -21,6 +25,29 @@ export function SalaryForm({ onCalculationChange, selectedEmployee }: SalaryForm
   const [focusedField, setFocusedField] = useState<string | null>(null);
   const [rawInputValues, setRawInputValues] = useState<Record<string, string>>({});
   const [, forceUpdate] = useState({});
+  const { toast } = useToast();
+  
+  // Mutation to bulk update a field for all employees
+  const bulkUpdateField = useMutation({
+    mutationFn: async ({ field, value }: { field: string; value: number }) => {
+      const res = await apiRequest("PATCH", "/api/employees/bulk-update", { field, value });
+      return res.json();
+    },
+    onSuccess: (data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
+      toast({
+        title: "Success",
+        description: `Updated ${variables.field} for all employees`,
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update all employees",
+        variant: "destructive",
+      });
+    },
+  });
 
   const emptyValues = useMemo(() => ({
     employeeNo: "",
@@ -325,7 +352,24 @@ export function SalaryForm({ onCalculationChange, selectedEmployee }: SalaryForm
               </div>
               
               <div className="space-y-1">
-                <Label htmlFor="bonus" className="block h-[40px]">Bonus</Label>
+                <div className="flex items-center justify-between h-[40px]">
+                  <Label htmlFor="bonus" className="block">Bonus</Label>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="h-7 w-7"
+                    onClick={() => {
+                      const value = form.watch("bonus");
+                      if (value !== undefined && value !== null) {
+                        bulkUpdateField.mutate({ field: "bonus", value });
+                      }
+                    }}
+                    title="Apply to all employees"
+                  >
+                    <Copy className="h-4 w-4" />
+                  </Button>
+                </div>
                 <Input
                   id="bonus"
                   type="text"
@@ -379,7 +423,22 @@ export function SalaryForm({ onCalculationChange, selectedEmployee }: SalaryForm
             {/* Second row */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-10">
               <div className="space-y-0">
-                <Label htmlFor="personalRelief" className="block min-h-[24px]">Personal relief</Label>
+                <div className="flex items-center justify-between min-h-[24px]">
+                  <Label htmlFor="personalRelief" className="block">Personal relief</Label>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="h-6 w-6"
+                    onClick={() => {
+                      const value = form.watch("personalRelief") || 11000000;
+                      bulkUpdateField.mutate({ field: "personalRelief", value });
+                    }}
+                    title="Apply to all employees"
+                  >
+                    <Copy className="h-3 w-3" />
+                  </Button>
+                </div>
                 <Input
                   id="personalRelief"
                   type="text"
@@ -406,7 +465,24 @@ export function SalaryForm({ onCalculationChange, selectedEmployee }: SalaryForm
               </div>
               
               <div className="space-y-0">
-                <Label htmlFor="dependentRelief" className="block min-h-[24px]">Dependent relief</Label>
+                <div className="flex items-center justify-between min-h-[24px]">
+                  <Label htmlFor="dependentRelief" className="block">Dependent relief</Label>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="h-6 w-6"
+                    onClick={() => {
+                      const value = form.watch("dependentRelief") !== undefined ? 
+                        form.watch("dependentRelief") || 0 : 
+                        4400000 * (form.watch("dependants") || 0);
+                      bulkUpdateField.mutate({ field: "dependentRelief", value });
+                    }}
+                    title="Apply to all employees"
+                  >
+                    <Copy className="h-3 w-3" />
+                  </Button>
+                </div>
                 <Input
                   id="dependentRelief"
                   type="text"
@@ -499,7 +575,22 @@ export function SalaryForm({ onCalculationChange, selectedEmployee }: SalaryForm
               </div>
               
               <div className="space-y-1">
-                <Label htmlFor="allowanceTax" className="block min-h-[24px]">Allowance tính thuế</Label>
+                <div className="flex items-center justify-between min-h-[24px]">
+                  <Label htmlFor="allowanceTax" className="block">Allowance tính thuế</Label>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="h-6 w-6"
+                    onClick={() => {
+                      const value = form.watch("allowanceTax") || 0;
+                      bulkUpdateField.mutate({ field: "allowanceTax", value });
+                    }}
+                    title="Apply to all employees"
+                  >
+                    <Copy className="h-3 w-3" />
+                  </Button>
+                </div>
                 <Input
                   id="allowanceTax"
                   type="text"

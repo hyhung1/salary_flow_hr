@@ -252,11 +252,13 @@ async def export_employees_json():
                 "Assessable income": emp.assessableIncome,
                 "thu nhập ko tính thuế (PIT)": 0,  # This field is not in our model
                 "Personal Income tax": emp.personalIncomeTax,
+                "Insurance contribution - Company's pay (21.5%)": emp.companyInsurance,
                 "Insurance contribution - Employee' s pay (10,5%)": emp.employeeInsurance,
                 "Đoàn phí": emp.unionFee,
                 "Over time none pay PIT": emp.overtimePayNonPIT,
                 "Trừ Adv": emp.advance,
                 "Total Net Income": emp.totalNetIncome,
+                "He so": emp.heSo,
                 "OT ( 1.5 % )": emp.ot15,
                 "OT( 2.0%)": emp.ot20,
                 "OT( 3.0%)": emp.ot30,

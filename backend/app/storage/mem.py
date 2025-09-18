@@ -88,11 +88,12 @@ class MemStorage:
             
             personal_relief = 11000000
             dependent_relief = 4400000 * data["dependants"]
+            company_insurance = data["salary"] * 0.215  # Company pays 21.5%
             employee_insurance = data["salary"] * 0.105
             union_fee = min(data["salary"] * 0.005, 234000)
             
-            heso_coeff = data["ot15"] * 0.5 + data["ot20"] + data["ot30"] * 2
-            overtime_pay_non_pit = round((aug_salary / 22 / 8) * heso_coeff)
+            he_so = data["ot15"] * 0.5 + data["ot20"] + data["ot30"] * 2
+            overtime_pay_non_pit = round((aug_salary / 22 / 8) * he_so)
             
             assessable_income = max(0, total_salary - (employee_insurance + personal_relief + dependent_relief))
             
@@ -115,8 +116,7 @@ class MemStorage:
             personal_income_tax = round(max(personal_income_tax, 0))
             
             # Calculate total OT hours (matching the form's calculation)
-            total_ot_hours = round(data["ot15"] + data["ot20"] + data["ot30"] + 
-                                  data["ot15"] * 0.5 + data["ot20"] + data["ot30"] * 2)
+            total_ot_hours = round(data["ot15"] + data["ot20"] + data["ot30"] + he_so)
             
             total_net_income = round(total_salary - personal_income_tax - employee_insurance - 
                                    union_fee + overtime_pay_non_pit - data["advance"])
@@ -143,9 +143,11 @@ class MemStorage:
                 dependentRelief=dependent_relief,
                 assessableIncome=assessable_income,
                 personalIncomeTax=personal_income_tax,
+                companyInsurance=company_insurance,
                 employeeInsurance=employee_insurance,
                 unionFee=union_fee,
                 overtimePayNonPIT=overtime_pay_non_pit,
+                heSo=he_so,
                 calculatedAt=datetime.now().isoformat()
             )
             

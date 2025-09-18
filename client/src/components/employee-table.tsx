@@ -422,10 +422,8 @@ export function EmployeeTable({ onAddEmployee, currentCalculation, onSelectEmplo
                   <TableHead className="sticky top-0 bg-background">Employee No</TableHead>
                   <TableHead className="sticky top-0 bg-background">Name</TableHead>
                   <TableHead className="sticky top-0 bg-background text-right">Aug's Salary</TableHead>
-                  <TableHead className="sticky top-0 bg-background text-right">He so</TableHead>
                   <TableHead className="sticky top-0 bg-background text-right">Total OT hours</TableHead>
                   <TableHead className="sticky top-0 bg-background text-right">Personal Income Tax</TableHead>
-                  <TableHead className="sticky top-0 bg-background text-right">Insurance - Company's pay (21.5%)</TableHead>
                   <TableHead className="sticky top-0 bg-background text-right">Insurance - Employee's pay (10.5%)</TableHead>
                   <TableHead className="sticky top-0 bg-background text-right">Total Net Income</TableHead>
                 </TableRow>
@@ -454,16 +452,10 @@ export function EmployeeTable({ onAddEmployee, currentCalculation, onSelectEmplo
                         {formatCurrency(displayData.augSalary)}
                       </TableCell>
                       <TableCell className="text-right">
-                        {formatNumber(displayData.heSo || 0)}
-                      </TableCell>
-                      <TableCell className="text-right">
                         {formatNumber(displayData.totalOTHours)}
                       </TableCell>
                       <TableCell className="text-right">
                         {formatCurrency(displayData.personalIncomeTax)}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {formatCurrency(displayData.companyInsurance || 0)}
                       </TableCell>
                       <TableCell className="text-right">
                         {formatCurrency(displayData.employeeInsurance)}

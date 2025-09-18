@@ -218,6 +218,46 @@ export function EmployeeTable({ onAddEmployee, currentCalculation, onSelectEmplo
       updateCurrentEmployee.mutate(existingEmployee.id);
     }
   };
+  
+  // Function to save pending changes immediately
+  const savePendingChanges = async () => {
+    // Clear any pending debounce timer
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = null;
+    }
+    
+    // Check if there are pending changes to save
+    if (currentCalculation && existingEmployee) {
+      const currentHash = createCalculationHash(currentCalculation);
+      const lastHash = lastSyncedHashRef.current[existingEmployee.employeeNo];
+      
+      // Only save if there are actual changes
+      if (currentHash !== lastHash) {
+        lastTriggerRef.current = 'manual';
+        setAutoUpdateStatus('saving');
+        lastSyncedHashRef.current[existingEmployee.employeeNo] = currentHash;
+        pendingHashRef.current[existingEmployee.employeeNo] = currentHash;
+        
+        // Wait for the save to complete
+        await updateCurrentEmployee.mutateAsync(existingEmployee.id);
+      }
+    }
+  };
+  
+  // Handle employee row click with save before switching
+  const handleEmployeeClick = async (employee: SelectEmployee) => {
+    try {
+      // Save any pending changes for the current employee before switching
+      await savePendingChanges();
+    } catch (error) {
+      // Even if save fails, we still want to allow switching
+      console.error('Failed to save pending changes:', error);
+    }
+    
+    // Now switch to the new employee
+    onSelectEmployee?.(employee);
+  };
 
   // Excel upload function
   const handleUploadExcel = () => {
@@ -457,7 +497,7 @@ export function EmployeeTable({ onAddEmployee, currentCalculation, onSelectEmplo
                       key={employee.id} 
                       data-testid={`row-employee-${employee.id}`}
                       className="cursor-pointer hover:bg-muted/50"
-                      onClick={() => onSelectEmployee?.(employee)}
+                      onClick={() => handleEmployeeClick(employee)}
                     >
                       <TableCell className="font-medium">
                         {employee.employeeNo}

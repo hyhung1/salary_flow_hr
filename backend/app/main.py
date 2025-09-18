@@ -207,24 +207,23 @@ app = FastAPI(
 
 # Add CORS middleware
 if is_development():
-    # Development CORS settings - allow local development servers
+    # Development CORS settings - allow all origins in development
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=[
-            "http://localhost:5000",
-            "http://localhost:12000",
-            "http://127.0.0.1:5000",
-            "http://127.0.0.1:12000",
-        ],
+        allow_origins=["*"],  # Allow all origins in development
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
     )
 else:
     # Production CORS settings - more restrictive
+    # TODO: Replace with your actual production domain(s)
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],  # Configure based on your production domain
+        allow_origins=[
+            "https://your-domain.com",
+            "https://www.your-domain.com"
+        ],  # Configure based on your production domain
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "DELETE", "PATCH"],
         allow_headers=["*"],

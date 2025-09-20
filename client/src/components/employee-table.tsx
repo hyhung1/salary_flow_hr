@@ -12,11 +12,12 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Trash2, Users, UserPlus, Check, AlertTriangle, RotateCcw, Upload, Download } from "lucide-react";
+import { Trash2, Users, UserPlus, Check, AlertTriangle, RotateCcw, Upload, Download, FileDown } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Input } from "@/components/ui/input";
+import { PaySlip } from "@/components/payslip";
 
 interface EmployeeTableProps {
   onAddEmployee?: () => void;
@@ -402,8 +403,81 @@ export function EmployeeTable({ onAddEmployee, currentCalculation, onSelectEmplo
       <CardHeader>
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <Users className="h-5 w-5" />
-            <CardTitle>Employee List</CardTitle>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={async () => {
+                if (employees.length === 0) {
+                  toast({
+                    title: "Error", 
+                    description: "No employees found to generate pay slips",
+                    variant: "destructive",
+                  });
+                  return;
+                }
+                
+                try {
+                  toast({
+                    title: "Generating Pay Slips",
+                    description: `Creating ${employees.length} pay slip${employees.length > 1 ? 's' : ''}...`,
+                  });
+                  
+                  const response = await fetch("/api/payslips/download-all-excel", {
+                    method: "GET",
+                  });
+                  
+                  if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+                  }
+                  
+                  // Get the blob and create download
+                  const blob = await response.blob();
+                  const url = window.URL.createObjectURL(blob);
+                  const link = document.createElement('a');
+                  link.href = url;
+                  
+                  // Get filename from Content-Disposition header or use default
+                  const contentDisposition = response.headers.get('content-disposition');
+                  let filename = 'All_Payslips.zip';
+                  if (contentDisposition) {
+                    const filenameMatch = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+                    if (filenameMatch) {
+                      filename = filenameMatch[1].replace(/['"]/g, '');
+                    }
+                  }
+                  
+                  link.download = filename;
+                  document.body.appendChild(link);
+                  link.click();
+                  document.body.removeChild(link);
+                  window.URL.revokeObjectURL(url);
+                  
+                  toast({
+                    title: "Success",
+                    description: `Downloaded ${employees.length} pay slip${employees.length > 1 ? 's' : ''} as ZIP file`,
+                  });
+                } catch (error) {
+                  console.error('Batch download failed:', error);
+                  
+                  // Get more specific error information
+                  let errorMessage = "Failed to download pay slips";
+                  if (error instanceof Error) {
+                    errorMessage = error.message;
+                  }
+                  
+                  toast({
+                    title: "Error",
+                    description: errorMessage,
+                    variant: "destructive",
+                  });
+                }
+              }}
+              data-testid="button-download-payslip"
+            >
+              <FileDown className="mr-2 h-4 w-4" />
+              Download Pay Slip
+            </Button>
           </div>
           <div className="flex items-center space-x-2">
             <Button
@@ -414,7 +488,7 @@ export function EmployeeTable({ onAddEmployee, currentCalculation, onSelectEmplo
               data-testid="button-upload-excel"
             >
               <Upload className="mr-2 h-4 w-4" />
-              {uploading ? 'Uploading...' : 'Upload Excel'}
+              {uploading ? 'Uploading...' : 'Upload Payroll'}
             </Button>
             <Button
               size="sm"
@@ -423,7 +497,7 @@ export function EmployeeTable({ onAddEmployee, currentCalculation, onSelectEmplo
               data-testid="button-export-excel"
             >
               <Download className="mr-2 h-4 w-4" />
-              Export Excel
+              Download Payroll
             </Button>
             {currentCalculation && (
               isLoading ? (
@@ -467,72 +541,63 @@ export function EmployeeTable({ onAddEmployee, currentCalculation, onSelectEmplo
         </div>
       </CardHeader>
       <CardContent className="flex-1 overflow-hidden">
-        <ScrollArea className="h-[calc(100vh-16rem)]">
-          {isLoading ? (
-            <div className="text-center text-muted-foreground py-8">
-              Loading employees...
-            </div>
-          ) : employees.length === 0 ? (
-            <div className="text-center text-muted-foreground py-8">
-              <Users className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" />
-              <p>No employees found</p>
-              <p className="text-sm mt-2">Calculate a salary and add it to the list</p>
-            </div>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="sticky top-0 bg-background">Employee No</TableHead>
-                  <TableHead className="sticky top-0 bg-background">Name</TableHead>
-                  <TableHead className="sticky top-0 bg-background text-right">Aug's Salary</TableHead>
-                  <TableHead className="sticky top-0 bg-background text-right">Total OT hours</TableHead>
-                  <TableHead className="sticky top-0 bg-background text-right">Personal Income Tax</TableHead>
-                  <TableHead className="sticky top-0 bg-background text-right">Insurance - Employee's pay (10.5%)</TableHead>
-                  <TableHead className="sticky top-0 bg-background text-right">Total Net Income</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {employees.map((employee) => {
-                  // If this employee is being edited, show current form values
-                  const isBeingEdited = currentCalculation && 
-                    employee.employeeNo === currentCalculation.employeeNo;
-                  
-                  const displayData = isBeingEdited && currentCalculation ? 
-                    currentCalculation : employee;
-                  
-                  return (
-                    <TableRow 
-                      key={employee.id} 
-                      data-testid={`row-employee-${employee.id}`}
-                      className="cursor-pointer hover:bg-muted/50"
-                      onClick={() => handleEmployeeClick(employee)}
-                    >
-                      <TableCell className="font-medium">
-                        {employee.employeeNo}
-                      </TableCell>
-                      <TableCell>{displayData.name}</TableCell>
-                      <TableCell className="text-right">
-                        {formatCurrency(displayData.augSalary)}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {formatNumber(displayData.totalOTHours)}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {formatCurrency(displayData.personalIncomeTax)}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {formatCurrency(displayData.employeeInsurance)}
-                      </TableCell>
-                      <TableCell className="text-right font-semibold">
-                        {formatCurrency(displayData.totalNetIncome)}
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          )}
-        </ScrollArea>
+        {/* 85%-15% Split Layout */}
+        <div className="flex h-[calc(100vh-16rem)]">
+          {/* 85% PaySlip Display */}
+          <div className="w-[85%] bg-white relative">
+            <PaySlip currentCalculation={currentCalculation} />
+          </div>
+          
+          {/* 15% Employee List */}
+          <div className="w-[15%] border-l">
+            <ScrollArea className="h-full">
+              {isLoading ? (
+                <div className="text-center text-muted-foreground py-8">
+                  <div className="text-xs">Loading...</div>
+                </div>
+              ) : employees.length === 0 ? (
+                <div className="text-center text-muted-foreground py-8 px-2">
+                  <Users className="h-6 w-6 mx-auto mb-2 text-muted-foreground/50" />
+                  <p className="text-xs">No employees</p>
+                  <p className="text-xs mt-1">Add salary to list</p>
+                </div>
+              ) : (
+                <div className="space-y-2 pl-1 pr-0 py-1">
+                  {employees.map((employee) => {
+                    // If this employee is being edited, show current form values
+                    const isBeingEdited = currentCalculation && 
+                      employee.employeeNo === currentCalculation.employeeNo;
+                    
+                    const displayData = isBeingEdited && currentCalculation ? 
+                      currentCalculation : employee;
+                    
+                    return (
+                      <div
+                        key={employee.id}
+                        data-testid={`row-employee-${employee.id}`}
+                        className={`cursor-pointer transition-all duration-200 px-1.5 py-1.5 ml-4 rounded-lg border-2 shadow-sm hover:shadow-md transform hover:scale-[1.01] mr-0 ${
+                          isBeingEdited 
+                            ? 'border-primary bg-blue-50 shadow-md ring-2 ring-primary/20' 
+                            : 'border-slate-200 bg-slate-50 hover:border-primary/40 hover:bg-blue-50/50'
+                        }`}
+                        onClick={() => handleEmployeeClick(employee)}
+                      >
+                        <div className="text-center">
+                          <div className="text-[15px] font-semibold text-slate-700 truncate mb-0.5" title={employee.employeeNo}>
+                            {employee.employeeNo}
+                          </div>
+                          <div className="text-[13px] font-bold text-slate-500 truncate leading-relaxed" title={displayData.name}>
+                            {displayData.name}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </ScrollArea>
+          </div>
+        </div>
       </CardContent>
       
       {/* Hidden file input for Excel upload */}

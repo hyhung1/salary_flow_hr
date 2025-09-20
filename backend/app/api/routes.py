@@ -18,6 +18,8 @@ from ..models.schemas import (
 )
 from ..services.calculator import calculate_salary
 from ..services.excel_parser import parse_excel_file
+from ..services.payslip_excel_generator import generate_payslip_excel
+from ..services.batch_payslip_generator import generate_batch_payslip_zip
 from ..services.excel_exporter import export_employees_to_excel
 from ..storage.mem import storage
 
@@ -238,14 +240,9 @@ async def export_employees_excel():
         
         # Create filename with timestamp
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        filename = f"salary_export_{timestamp}.xlsx"
+        filename = f"payroll_{timestamp}.xlsx"
         
-        # Also save to exports folder for backup
-        filepath = f"exports/{filename}"
-        with open(filepath, "wb") as f:
-            f.write(excel_content)
-        
-        # Return Excel file as streaming response
+        # Return Excel file as streaming response (no local saving)
         return StreamingResponse(
             io.BytesIO(excel_content),
             media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -317,15 +314,9 @@ async def export_employees_json():
             }
             formatted_employees.append(formatted_emp)
         
-        # Save to file in exports folder
+        # Return the JSON data for download (no local saving)
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        filename = f"salary_export_{timestamp}.json"
-        filepath = f"exports/{filename}"
-        
-        with open(filepath, "w", encoding="utf-8") as f:
-            json.dump(formatted_employees, f, ensure_ascii=False, indent=2)
-        
-        # Also return the JSON data for download
+        filename = f"payroll_{timestamp}.json"
         return {
             "success": True,
             "message": f"Exported {len(employees)} employees",
@@ -603,6 +594,130 @@ async def upload_excel_file(file: UploadFile = File(...)):
         raise HTTPException(
             status_code=500,
             detail={"message": f"Failed to process Excel file: {str(e)}"}
+        )
+
+
+@router.post("/payslip/download-excel")
+async def download_payslip_excel(calculation_data: dict):
+    """
+    Generate and download a personalized pay slip Excel file.
+    
+    Args:
+        calculation_data: Dictionary containing all calculation values from frontend
+        
+    Returns:
+        Excel file as StreamingResponse
+        
+    Raises:
+        HTTPException: If generation fails
+    """
+    try:
+        # Generate the Excel file
+        excel_bytes = generate_payslip_excel(calculation_data)
+        
+        # Get employee name for filename, with fallback
+        employee_name = calculation_data.get('name', 'Employee')
+        
+        # Create ASCII-safe filename for compatibility
+        import unicodedata
+        import re
+        
+        # Convert Vietnamese characters to ASCII equivalents
+        ascii_name = unicodedata.normalize('NFKD', employee_name)
+        ascii_name = ''.join(c for c in ascii_name if not unicodedata.combining(c))
+        # Clean filename - keep only alphanumeric, spaces, hyphens, underscores
+        safe_name = re.sub(r'[^\w\s-]', '', ascii_name).strip()
+        safe_name = re.sub(r'[-\s]+', '_', safe_name)
+        filename = f"Payslip_{safe_name}.xlsx"
+        
+        # Create proper Content-Disposition header with both ASCII and UTF-8 versions
+        from urllib.parse import quote
+        
+        # ASCII filename for old browsers
+        ascii_header = f'attachment; filename="{filename}"'
+        
+        # UTF-8 filename for modern browsers (RFC 5987)
+        utf8_filename = f"Payslip_{employee_name}.xlsx"
+        utf8_encoded = quote(utf8_filename.encode('utf-8'))
+        utf8_header = f"filename*=UTF-8''{utf8_encoded}"
+        
+        # Combine both for maximum compatibility
+        content_disposition = f"{ascii_header}; {utf8_header}"
+        
+        # Create a streaming response
+        def generate():
+            yield excel_bytes
+            
+        response = StreamingResponse(
+            generate(),
+            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            headers={"Content-Disposition": content_disposition}
+        )
+        return response
+        
+    except FileNotFoundError as e:
+        raise HTTPException(
+            status_code=500,
+            detail={"message": f"Template file not found: {str(e)}"}
+        )
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail={"message": f"Failed to generate pay slip: {str(e)}"}
+        )
+
+
+@router.get("/payslips/download-all-excel")
+async def download_all_payslips_excel():
+    """
+    Generate and download a ZIP file containing Excel pay slips for all employees.
+    
+    Returns:
+        ZIP file containing individual Excel pay slips for each employee
+        
+    Raises:
+        HTTPException: If generation fails or no employees found
+    """
+    try:
+        # Get all employees
+        employees = storage.getEmployees()
+        
+        if not employees:
+            raise HTTPException(
+                status_code=404,
+                detail={"message": "No employees found to generate pay slips"}
+            )
+        
+        # Generate ZIP file with all pay slips
+        zip_bytes = generate_batch_payslip_zip(employees)
+        
+        if not zip_bytes:
+            raise HTTPException(
+                status_code=500,
+                detail={"message": "Failed to generate any pay slip files"}
+            )
+        
+        # Create filename with current date
+        from datetime import datetime
+        current_date = datetime.now().strftime("%Y%m%d")
+        filename = f"All_Payslips_{current_date}.zip"
+        
+        # Return ZIP file as download
+        def generate():
+            yield zip_bytes
+            
+        return StreamingResponse(
+            generate(),
+            media_type="application/zip",
+            headers={"Content-Disposition": f"attachment; filename={filename}"}
+        )
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail={"message": f"Failed to generate pay slips: {str(e)}"}
         )
 
 

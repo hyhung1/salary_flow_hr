@@ -124,13 +124,16 @@ export function SalaryForm({ onCalculationChange, selectedEmployee }: SalaryForm
     // Calculate all derived values
     const augSalary = Math.round((salary / 21) * 20);
     const overtimePayPIT = Math.floor((augSalary / 22 / 8) * (ot15 + ot20 + ot30));
-    const totalSalary = Math.round(augSalary + bonus + allowanceTax + overtimePayPIT);
     const personalRelief = watchedValues.personalRelief || 11000000;
     const dependentRelief = watchedValues.dependentRelief !== undefined ? watchedValues.dependentRelief : 4400000 * dependants;
     const employeeInsurance = salary * 0.105;
     const unionFee = Math.min(salary * 0.005, 234000);
     const hesoCoeff = ot15 * 0.5 + ot20 + ot30 * 2;
     const overtimePayNonPIT = Math.round((augSalary / 22 / 8) * hesoCoeff);
+    
+    // A. Salary and Allowance = Day-work salary + Over Time + Allowance must pay PIT + Bonus
+    const totalOverTimePay = overtimePayPIT + overtimePayNonPIT;
+    const totalSalary = Math.round(augSalary + totalOverTimePay + allowanceTax + bonus);
     const assessableIncome = Math.max(0, totalSalary - (employeeInsurance + personalRelief + dependentRelief));
     
     // Calculate progressive tax
@@ -248,16 +251,16 @@ export function SalaryForm({ onCalculationChange, selectedEmployee }: SalaryForm
 
 
   return (
-    <Card className="w-full">
-      <CardContent className="p-12">
-        <div className="space-y-10">
+    <Card className="w-full max-w-[48rem]">
+      <CardContent className="p-8">
+        <div className="space-y-8">
           {/* Employee Information */}
           <div className="space-y-4">
             <h3 className="font-medium text-card-foreground border-l-4 border-primary pl-3">
               Employee Information
             </h3>
             
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="space-y-1">
                 <Label htmlFor="employeeNo">Employee No.</Label>
                 <Input
@@ -283,6 +286,58 @@ export function SalaryForm({ onCalculationChange, selectedEmployee }: SalaryForm
                   <p className="text-sm text-red-500">{form.formState.errors.name.message}</p>
                 )}
               </div>
+              
+              <div className="space-y-1">
+                <Label htmlFor="totalNetIncome" className="block min-h-[24px]">Total Net Income</Label>
+                <Input
+                  id="totalNetIncome"
+                  type="text"
+                  value={(() => {
+                    const augSalary = form.watch("augSalary") !== undefined ? form.watch("augSalary") || 0 : Math.round((form.watch("salary") || 0) / 21 * 20);
+                    const bonus = form.watch("bonus") || 0;
+                    const allowanceTax = form.watch("allowanceTax") || 0;
+                    const ot15 = form.watch("ot15") || 0;
+                    const ot20 = form.watch("ot20") || 0;
+                    const ot30 = form.watch("ot30") || 0;
+                    const otPayPit = Math.floor((augSalary / 22 / 8) * (ot15 + ot20 + ot30));
+                    const otNonePayPit = Math.round((augSalary / 22 / 8) * (ot15 * 0.5 + ot20 + ot30 * 2));
+                    const totalSalary = Math.round(augSalary + bonus + allowanceTax + otPayPit);
+                    
+                    const personalRelief = form.watch("personalRelief") || 11000000;
+                    const dependentRelief = form.watch("dependentRelief") !== undefined ? form.watch("dependentRelief") || 0 : 4400000 * (form.watch("dependants") || 0);
+                    const insuranceEmployee = (form.watch("salary") || 0) * 0.105;
+                    const unionFee = Math.min((form.watch("salary") || 0) * 0.005, 234000);
+                    const advance = form.watch("advance") || 0;
+                    
+                    const taxableIncome = Math.max(0, totalSalary - (insuranceEmployee + personalRelief + dependentRelief));
+                    
+                    // Progressive tax calculation
+                    const brackets = [
+                      [5000000, 0.05, 0],
+                      [10000000, 0.10, 250000],
+                      [18000000, 0.15, 750000],
+                      [32000000, 0.20, 1650000],
+                      [52000000, 0.25, 3250000],
+                      [80000000, 0.30, 5850000],
+                      [Infinity, 0.35, 9850000]
+                    ];
+                    
+                    let pit = 0;
+                    for (const [limit, rate, deduction] of brackets) {
+                      if (taxableIncome <= limit) {
+                        pit = taxableIncome * rate - deduction;
+                        break;
+                      }
+                    }
+                    const personalIncomeTax = Math.round(Math.max(pit, 0));
+                    
+                    return formatNumberWithVND(Math.round(totalSalary - personalIncomeTax - insuranceEmployee - unionFee + otNonePayPit - advance));
+                  })()}
+                  readOnly
+                  data-testid="input-total-net-income"
+                  className="w-full"
+                />
+              </div>
             </div>
           </div>
 
@@ -293,9 +348,9 @@ export function SalaryForm({ onCalculationChange, selectedEmployee }: SalaryForm
             </h3>
             
             {/* First row */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-10">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="space-y-1">
-                <Label htmlFor="salary" className="block h-[40px]">Salary</Label>
+                <Label htmlFor="salary" className="block h-[40px] flex items-end pb-1">Salary</Label>
                 <Input
                   id="salary"
                   type="text"
@@ -334,19 +389,13 @@ export function SalaryForm({ onCalculationChange, selectedEmployee }: SalaryForm
               </div>
               
               <div className="space-y-1">
-                <Label htmlFor="augSalary" className="block h-[40px]">Aug's Salary</Label>
+                <Label htmlFor="augSalary" className="block h-[40px] flex items-end pb-1">Aug's Salary</Label>
                 <Input
                   id="augSalary"
                   type="text"
                   data-testid="input-aug-salary"
-                  value={form.watch("augSalary") !== undefined ? formatNumberWithVND(form.watch("augSalary") || 0) : formatNumberWithVND(Math.round((form.watch("salary") || 0) / 21 * 20))}
-                  onChange={(e) => handleFormattedNumberChange(e, "augSalary")}
-                  onFocus={(e) => {
-                    const value = form.watch("augSalary") !== undefined ? form.watch("augSalary") : Math.round((form.watch("salary") || 0) / 21 * 20);
-                    if (value && !form.watch("augSalary")) {
-                      form.setValue("augSalary", value);
-                    }
-                  }}
+                  value={formatNumberWithVND(Math.round((form.watch("salary") || 0) / 21 * 20))}
+                  readOnly
                   className="w-full"
                 />
               </div>
@@ -406,57 +455,19 @@ export function SalaryForm({ onCalculationChange, selectedEmployee }: SalaryForm
                   <p className="text-sm text-red-500">{form.formState.errors.bonus.message}</p>
                 )}
               </div>
-              
-              <div className="space-y-1">
-                <Label htmlFor="insuranceEmployee" className="block h-[40px] leading-tight">Insurance - Employee's pay (10.5%)</Label>
-                <Input
-                  id="insuranceEmployee"
-                  type="text"
-                  data-testid="input-insurance-employee"
-                  value={formatNumberWithVND((form.watch("salary") || 0) * 0.105)}
-                  readOnly
-                  className="w-full"
-                />
-              </div>
             </div>
             
             {/* Second row */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-10">
-              <div className="space-y-0">
-                <div className="flex items-center justify-between min-h-[24px]">
-                  <Label htmlFor="personalRelief" className="block">Personal relief</Label>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="h-7 w-7"
-                    onClick={() => {
-                      const value = form.watch("personalRelief") || 11000000;
-                      bulkUpdateField.mutate({ field: "personalRelief", value });
-                    }}
-                    title="Apply to all employees"
-                  >
-                    <img src="/src/assets/apply-all-icon.png" alt="Apply to all" className="h-4 w-4" />
-                  </Button>
-                </div>
-                <Input
-                  id="personalRelief"
-                  type="text"
-                  data-testid="input-personal-relief"
-                  value={formatNumberWithVND(form.watch("personalRelief") || 11000000)}
-                  onChange={(e) => handleFormattedNumberChange(e, "personalRelief")}
-                  className="w-full"
-                />
-              </div>
-              
-              <div className="space-y-0">
-                <Label htmlFor="dependants" className="block min-h-[24px]">Dependants</Label>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="space-y-1">
+                <Label htmlFor="dependants" className="block h-[40px] flex items-end pb-1">Dependants</Label>
                 <Input
                   id="dependants"
                   type="number"
                   min="0"
                   data-testid="input-dependents"
                   {...form.register("dependants", { valueAsNumber: true })}
+                  onKeyDown={(e) => handleKeyDown(e, "dependants")}
                   className="w-full"
                 />
                 {form.formState.errors.dependants && (
@@ -464,8 +475,8 @@ export function SalaryForm({ onCalculationChange, selectedEmployee }: SalaryForm
                 )}
               </div>
               
-              <div className="space-y-0">
-                <div className="flex items-center justify-between min-h-[24px]">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between h-[40px]">
                   <Label htmlFor="dependentRelief" className="block">Dependent relief</Label>
                   <Button
                     type="button"
@@ -487,20 +498,115 @@ export function SalaryForm({ onCalculationChange, selectedEmployee }: SalaryForm
                   id="dependentRelief"
                   type="text"
                   data-testid="input-dependent-relief"
-                  value={form.watch("dependentRelief") !== undefined ? formatNumberWithVND(form.watch("dependentRelief") || 0) : formatNumberWithVND(4400000 * (form.watch("dependants") || 0))}
-                  onChange={(e) => handleFormattedNumberChange(e, "dependentRelief")}
-                  onFocus={(e) => {
+                  value={
+                    focusedField === "dependentRelief"
+                      ? rawInputValues.dependentRelief || (form.watch("dependentRelief") !== undefined ? form.watch("dependentRelief")?.toString() : (4400000 * (form.watch("dependants") || 0)).toString()) || ""
+                      : (form.watch("dependentRelief") !== undefined ? formatNumberWithVND(form.watch("dependentRelief") || 0) : formatNumberWithVND(4400000 * (form.watch("dependants") || 0)))
+                  }
+                  onChange={(e) => {
+                    const inputValue = e.target.value;
+                    setRawInputValues(prev => ({ ...prev, dependentRelief: inputValue }));
+                    const value = parseFormattedNumber(inputValue);
+                    form.setValue("dependentRelief", value, { shouldValidate: true });
+                  }}
+                  onFocus={() => {
+                    setFocusedField("dependentRelief");
                     const value = form.watch("dependentRelief") !== undefined ? form.watch("dependentRelief") : 4400000 * (form.watch("dependants") || 0);
+                    if (!rawInputValues.dependentRelief && value) {
+                      setRawInputValues(prev => ({ ...prev, dependentRelief: value.toString() }));
+                    }
                     if (value && !form.watch("dependentRelief")) {
                       form.setValue("dependentRelief", value);
                     }
                   }}
+                  onBlur={() => {
+                    setFocusedField(null);
+                    setRawInputValues(prev => ({ ...prev, dependentRelief: "" }));
+                  }}
+                  onKeyDown={(e) => handleKeyDown(e, "dependentRelief")}
                   className="w-full"
                 />
               </div>
               
-              <div className="space-y-0">
-                <Label htmlFor="pitNonTaxableIncome" className="block min-h-[24px]">thu nhập ko tính thuế (PIT)</Label>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between h-[40px]">
+                  <Label htmlFor="personalRelief" className="block">Personal relief</Label>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="h-7 w-7"
+                    onClick={() => {
+                      const value = form.watch("personalRelief") || 11000000;
+                      bulkUpdateField.mutate({ field: "personalRelief", value });
+                    }}
+                    title="Apply to all employees"
+                  >
+                    <img src="/src/assets/apply-all-icon.png" alt="Apply to all" className="h-4 w-4" />
+                  </Button>
+                </div>
+                <Input
+                  id="personalRelief"
+                  type="text"
+                  data-testid="input-personal-relief"
+                  value={
+                    focusedField === "personalRelief"
+                      ? rawInputValues.personalRelief || (form.watch("personalRelief") || 11000000)?.toString() || ""
+                      : formatNumberWithVND(form.watch("personalRelief") || 11000000)
+                  }
+                  onChange={(e) => {
+                    const inputValue = e.target.value;
+                    setRawInputValues(prev => ({ ...prev, personalRelief: inputValue }));
+                    const value = parseFormattedNumber(inputValue);
+                    form.setValue("personalRelief", value, { shouldValidate: true });
+                  }}
+                  onFocus={() => {
+                    setFocusedField("personalRelief");
+                    if (!rawInputValues.personalRelief && form.watch("personalRelief")) {
+                      setRawInputValues(prev => ({ ...prev, personalRelief: (form.watch("personalRelief") || 11000000).toString() }));
+                    }
+                  }}
+                  onBlur={() => {
+                    setFocusedField(null);
+                    setRawInputValues(prev => ({ ...prev, personalRelief: "" }));
+                  }}
+                  onKeyDown={(e) => handleKeyDown(e, "personalRelief")}
+                  className="w-full"
+                />
+              </div>
+            </div>
+            
+            {/* Third row */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="space-y-1">
+                <Label htmlFor="insuranceCompany" className="block h-[40px] leading-tight flex items-end pb-1">Insurance - Company's pay (21.5%)</Label>
+                <Input
+                  id="insuranceCompany"
+                  type="text"
+                  data-testid="input-insurance-company"
+                  value={(() => {
+                    const augSalary = Math.round((form.watch("salary") || 0) / 21 * 20);
+                    return formatNumberWithVND(augSalary * 0.215);
+                  })()}
+                  readOnly
+                  className="w-full"
+                />
+              </div>
+              
+              <div className="space-y-1">
+                <Label htmlFor="insuranceEmployee" className="block h-[40px] leading-tight flex items-end pb-1">Insurance - Employee's pay (10.5%)</Label>
+                <Input
+                  id="insuranceEmployee"
+                  type="text"
+                  data-testid="input-insurance-employee"
+                  value={formatNumberWithVND((form.watch("salary") || 0) * 0.105)}
+                  readOnly
+                  className="w-full"
+                />
+              </div>
+              
+              <div className="space-y-1">
+                <Label htmlFor="pitNonTaxableIncome" className="block h-[40px] leading-tight flex items-end pb-1">thu nhập ko tính thuế (PIT)</Label>
                 <Input
                   id="pitNonTaxableIncome"
                   type="text"
@@ -524,10 +630,10 @@ export function SalaryForm({ onCalculationChange, selectedEmployee }: SalaryForm
               Overtime Information
             </h3>
             
-            {/* First row: OT15, OT20, OT30, Allowance tính */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-10">
+            {/* First row: OT15, OT20, OT30, Total OT hours */}
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
               <div className="space-y-1">
-                <Label htmlFor="ot15" className="block min-h-[24px]">OT (1.5%)</Label>
+                <Label htmlFor="ot15" className="block h-[40px] flex items-end pb-1">OT (1.5%)</Label>
                 <Input
                   id="ot15"
                   type="number"
@@ -535,6 +641,7 @@ export function SalaryForm({ onCalculationChange, selectedEmployee }: SalaryForm
                   min="0"
                   data-testid="input-ot-15"
                   {...form.register("ot15", { valueAsNumber: true })}
+                  onKeyDown={(e) => handleKeyDown(e, "ot15")}
                   className="w-full"
                 />
                 {form.formState.errors.ot15 && (
@@ -543,7 +650,7 @@ export function SalaryForm({ onCalculationChange, selectedEmployee }: SalaryForm
               </div>
               
               <div className="space-y-1">
-                <Label htmlFor="ot20" className="block min-h-[24px]">OT (2.0%)</Label>
+                <Label htmlFor="ot20" className="block h-[40px] flex items-end pb-1">OT (2.0%)</Label>
                 <Input
                   id="ot20"
                   type="number"
@@ -551,6 +658,7 @@ export function SalaryForm({ onCalculationChange, selectedEmployee }: SalaryForm
                   min="0"
                   data-testid="input-ot-20"
                   {...form.register("ot20", { valueAsNumber: true })}
+                  onKeyDown={(e) => handleKeyDown(e, "ot20")}
                   className="w-full"
                 />
                 {form.formState.errors.ot20 && (
@@ -559,7 +667,7 @@ export function SalaryForm({ onCalculationChange, selectedEmployee }: SalaryForm
               </div>
               
               <div className="space-y-1">
-                <Label htmlFor="ot30" className="block min-h-[24px]">OT (3.0%)</Label>
+                <Label htmlFor="ot30" className="block h-[40px] flex items-end pb-1">OT (3.0%)</Label>
                 <Input
                   id="ot30"
                   type="number"
@@ -567,6 +675,7 @@ export function SalaryForm({ onCalculationChange, selectedEmployee }: SalaryForm
                   min="0"
                   data-testid="input-ot-30"
                   {...form.register("ot30", { valueAsNumber: true })}
+                  onKeyDown={(e) => handleKeyDown(e, "ot30")}
                   className="w-full"
                 />
                 {form.formState.errors.ot30 && (
@@ -575,8 +684,23 @@ export function SalaryForm({ onCalculationChange, selectedEmployee }: SalaryForm
               </div>
               
               <div className="space-y-1">
-                <div className="flex items-center justify-between min-h-[24px]">
-                  <Label htmlFor="allowanceTax" className="block">Allowance tính thuế</Label>
+                <Label htmlFor="totalOTHours" className="block h-[40px] flex items-end pb-1">Total OT hours</Label>
+                <Input
+                  id="totalOTHours"
+                  type="text"
+                  data-testid="input-total-ot-hours"
+                  value={formatNumber(Math.round((form.watch("ot15") || 0) + (form.watch("ot20") || 0) + (form.watch("ot30") || 0) + (form.watch("ot15") || 0) * 0.5 + (form.watch("ot20") || 0) + (form.watch("ot30") || 0) * 2))}
+                  readOnly
+                  className="w-full"
+                />
+              </div>
+            </div>
+            
+            {/* Second row: Allowance, OT none pay PIT, OT pay PIT, Total Salary */}
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+              <div className="space-y-1">
+                <div className="flex items-end justify-between h-[40px] pb-1">
+                  <Label htmlFor="allowanceTax" className="block">Allowance</Label>
                   <Button
                     type="button"
                     variant="ghost"
@@ -620,30 +744,15 @@ export function SalaryForm({ onCalculationChange, selectedEmployee }: SalaryForm
                   className="w-full"
                 />
               </div>
-            </div>
-            
-            {/* Second row: Total OT hours, OT none pay PIT, OT pay PIT, Total Salary */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-10">
-              <div className="space-y-1">
-                <Label htmlFor="totalOTHours" className="block min-h-[24px]">Total OT hours</Label>
-                <Input
-                  id="totalOTHours"
-                  type="text"
-                  data-testid="input-total-ot-hours"
-                  value={formatNumber(Math.round((form.watch("ot15") || 0) + (form.watch("ot20") || 0) + (form.watch("ot30") || 0) + (form.watch("ot15") || 0) * 0.5 + (form.watch("ot20") || 0) + (form.watch("ot30") || 0) * 2))}
-                  readOnly
-                  className="w-full"
-                />
-              </div>
               
               <div className="space-y-1">
-                <Label htmlFor="overtimeNonePayPIT" className="block min-h-[24px]">OT none pay PIT</Label>
+                <Label htmlFor="overtimeNonePayPIT" className="block h-[40px] flex items-end pb-1">OT none pay PIT</Label>
                 <Input
                   id="overtimeNonePayPIT"
                   type="text"
                   data-testid="input-overtime-none-pay-pit"
                   value={(() => {
-                    const augSalary = form.watch("augSalary") !== undefined ? form.watch("augSalary") || 0 : Math.round((form.watch("salary") || 0) / 21 * 20);
+                    const augSalary = Math.round((form.watch("salary") || 0) / 21 * 20);
                     const ot15 = form.watch("ot15") || 0;
                     const ot20 = form.watch("ot20") || 0;
                     const ot30 = form.watch("ot30") || 0;
@@ -655,13 +764,13 @@ export function SalaryForm({ onCalculationChange, selectedEmployee }: SalaryForm
               </div>
               
               <div className="space-y-1">
-                <Label htmlFor="overtimePayPIT" className="block min-h-[24px]">OT pay PIT</Label>
+                <Label htmlFor="overtimePayPIT" className="block h-[40px] flex items-end pb-1">OT pay PIT</Label>
                 <Input
                   id="overtimePayPIT"
                   type="text"
                   data-testid="input-overtime-pay-pit"
                   value={(() => {
-                    const augSalary = form.watch("augSalary") !== undefined ? form.watch("augSalary") || 0 : Math.round((form.watch("salary") || 0) / 21 * 20);
+                    const augSalary = Math.round((form.watch("salary") || 0) / 21 * 20);
                     const ot15 = form.watch("ot15") || 0;
                     const ot20 = form.watch("ot20") || 0;
                     const ot30 = form.watch("ot30") || 0;
@@ -673,7 +782,7 @@ export function SalaryForm({ onCalculationChange, selectedEmployee }: SalaryForm
               </div>
               
               <div className="space-y-1">
-                <Label htmlFor="totalSalary" className="block min-h-[24px]">Total Salary</Label>
+                <Label htmlFor="totalSalary" className="block h-[40px] flex items-end pb-1">Total Salary</Label>
                 <Input
                   id="totalSalary"
                   type="text"
@@ -703,8 +812,8 @@ export function SalaryForm({ onCalculationChange, selectedEmployee }: SalaryForm
               After Tax
             </h3>
             
-            {/* Row: Trừ Adv, Assessable income, Personal Income tax, Đoàn phí, Total Net Income */}
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-10">
+            {/* Row: Adv, Đoàn phí, Assessable income, Personal Income tax */}
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
               <div className="space-y-1">
                 <Label htmlFor="advance" className="block min-h-[24px]">Adv</Label>
                 <Input
@@ -733,6 +842,21 @@ export function SalaryForm({ onCalculationChange, selectedEmployee }: SalaryForm
                   }}
                   onKeyDown={(e) => handleKeyDown(e, "advance")}
                   data-testid="input-advance"
+                  className="w-full"
+                />
+              </div>
+              
+              <div className="space-y-1">
+                <Label htmlFor="doanPhi" className="block min-h-[24px]">Đoàn phí</Label>
+                <Input
+                  id="doanPhi"
+                  type="text"
+                  value={(() => {
+                    const salary = form.watch("salary") || 0;
+                    return formatNumberWithVND(Math.min(salary * 0.005, 234000));
+                  })()}
+                  readOnly
+                  data-testid="input-doan-phi"
                   className="w-full"
                 />
               </div>
@@ -808,73 +932,6 @@ export function SalaryForm({ onCalculationChange, selectedEmployee }: SalaryForm
                   })()}
                   readOnly
                   data-testid="input-personal-income-tax"
-                  className="w-full"
-                />
-              </div>
-              
-              <div className="space-y-1">
-                <Label htmlFor="doanPhi" className="block min-h-[24px]">Đoàn phí</Label>
-                <Input
-                  id="doanPhi"
-                  type="text"
-                  value={(() => {
-                    const salary = form.watch("salary") || 0;
-                    return formatNumberWithVND(Math.min(salary * 0.005, 234000));
-                  })()}
-                  readOnly
-                  data-testid="input-doan-phi"
-                  className="w-full"
-                />
-              </div>
-              
-              <div className="space-y-1">
-                <Label htmlFor="totalNetIncome" className="block min-h-[24px]">Total Net Income</Label>
-                <Input
-                  id="totalNetIncome"
-                  type="text"
-                  value={(() => {
-                    const augSalary = form.watch("augSalary") !== undefined ? form.watch("augSalary") || 0 : Math.round((form.watch("salary") || 0) / 21 * 20);
-                    const bonus = form.watch("bonus") || 0;
-                    const allowanceTax = form.watch("allowanceTax") || 0;
-                    const ot15 = form.watch("ot15") || 0;
-                    const ot20 = form.watch("ot20") || 0;
-                    const ot30 = form.watch("ot30") || 0;
-                    const otPayPit = Math.floor((augSalary / 22 / 8) * (ot15 + ot20 + ot30));
-                    const otNonePayPit = Math.round((augSalary / 22 / 8) * (ot15 * 0.5 + ot20 + ot30 * 2));
-                    const totalSalary = Math.round(augSalary + bonus + allowanceTax + otPayPit);
-                    
-                    const personalRelief = form.watch("personalRelief") || 11000000;
-                    const dependentRelief = form.watch("dependentRelief") !== undefined ? form.watch("dependentRelief") || 0 : 4400000 * (form.watch("dependants") || 0);
-                    const insuranceEmployee = (form.watch("salary") || 0) * 0.105;
-                    const unionFee = Math.min((form.watch("salary") || 0) * 0.005, 234000);
-                    const advance = form.watch("advance") || 0;
-                    
-                    const taxableIncome = Math.max(0, totalSalary - (insuranceEmployee + personalRelief + dependentRelief));
-                    
-                    // Progressive tax calculation
-                    const brackets = [
-                      [5000000, 0.05, 0],
-                      [10000000, 0.10, 250000],
-                      [18000000, 0.15, 750000],
-                      [32000000, 0.20, 1650000],
-                      [52000000, 0.25, 3250000],
-                      [80000000, 0.30, 5850000],
-                      [Infinity, 0.35, 9850000]
-                    ];
-                    
-                    let pit = 0;
-                    for (const [limit, rate, deduction] of brackets) {
-                      if (taxableIncome <= limit) {
-                        pit = taxableIncome * rate - deduction;
-                        break;
-                      }
-                    }
-                    const personalIncomeTax = Math.round(Math.max(pit, 0));
-                    
-                    return formatNumberWithVND(Math.round(totalSalary - personalIncomeTax - insuranceEmployee - unionFee + otNonePayPit - advance));
-                  })()}
-                  readOnly
-                  data-testid="input-total-net-income"
                   className="w-full"
                 />
               </div>
